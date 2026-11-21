@@ -20,3 +20,10 @@ data/
 *.zip
 *.tar
 *.gz
+
+# LaTeX build intermediates
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz

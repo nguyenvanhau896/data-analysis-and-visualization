@@ -1,0 +1,283 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm,headheight=16pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}
+\usepackage{graphicx,booktabs,tabularx,amsmath,xcolor,caption,fancyhdr,listings}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal]{hyperref}
+\definecolor{ink}{HTML}{153349}
+\definecolor{accent}{HTML}{116D67}
+\definecolor{codebg}{HTML}{F0F5F6}
+\hypersetup{pdftitle={Phân loại cảm xúc tiếng Việt},pdfauthor={Nguyễn Minh Lộc và Nguyễn Văn Hậu}}
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\lstlistingname}{Mã}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.17}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily Nền tảng lập trình Python}
+\fancyhead[R]{\small\sffamily Phân loại cảm xúc tiếng Việt}
+\fancyfoot[R]{\small\sffamily\thepage}
+\lstset{language=Python,basicstyle=\small\ttfamily,keywordstyle=\color{accent},
+ backgroundcolor=\color{codebg},frame=single,rulecolor=\color{codebg},
+ breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false}
+\newcommand{\fig}[4]{\begin{center}
+\includegraphics[width=#2\linewidth]{hinh/#1.png}
+\captionof{figure}{#3}\label{#4}
+\end{center}}
+\begin{document}
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{26mm}
+{\sffamily\large\color{accent} MÔN NỀN TẢNG LẬP TRÌNH PYTHON\par}
+\vspace{4mm}
+{\color{accent}\rule{\linewidth}{1.3pt}}
+\vspace{15mm}
+
+{\sffamily\Large Báo cáo bài tập lớn\par}
+\vspace{4mm}
+{\sffamily\bfseries\fontsize{28}{34}\selectfont\color{ink}
+Phân loại cảm xúc tiếng Việt\\
+trong phản hồi sinh viên\par}
+\vspace{6mm}
+{\large Phân loại văn bản với TF-IDF và học máy\par}
+
+\vspace{24mm}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Sinh viên thực hiện} & \textbf{MSSV}\\
+\midrule
+Nguyễn Minh Lộc & 2570756\\
+Nguyễn Văn Hậu & 2570750\\
+\bottomrule
+\end{tabular}
+
+\vfill
+{\small\color{ink} UIT-VSFC \textbullet{} Vietnamese Students’ Feedback Corpus\par}
+\end{titlepage}
+
+\section*{Tóm tắt}
+Báo cáo phân loại phản hồi tiếng Việt của sinh viên thành ba nhãn: tiêu cực, trung tính và tích cực. Notebook dùng 16\,175 mẫu hợp lệ của UIT-VSFC, giữ các tập chia sẵn và so sánh năm cấu hình tính cả Dummy baseline. Lớp trung tính chỉ chiếm 4,01\% dữ liệu huấn luyện, nên nhóm dùng Macro-F1 để chọn mô hình.
+
+TF-IDF ký tự kết hợp LinearSVC có trọng số cân bằng đạt Macro-F1 validation cao nhất (0,7669). Sau khi huấn luyện lại trên train và validation, mô hình đạt Accuracy 88,12\%, Macro-F1 0,7504 và Weighted-F1 0,8823 trên test. Mô hình nhận diện đúng 76/167 phản hồi trung tính. Nhầm tích cực thành tiêu cực là chiều lỗi nhiều nhất, với 118 mẫu.
+
+{\small\tableofcontents}
+\clearpage
+
+\section{Dữ liệu và bài toán}
+UIT-VSFC (\emph{Vietnamese Students’ Feedback Corpus}) gồm phản hồi sinh viên bằng tiếng Việt. Mỗi mẫu có một văn bản và một nhãn cảm xúc. Đầu vào mô hình chỉ là nội dung phản hồi. Đầu ra là một trong ba nhãn \texttt{negative}, \texttt{neutral}, \texttt{positive}. Notebook đọc ba tệp CSV chia sẵn từ bản sao trên Hugging Face. Theo thông tin ghi trong notebook, bản sao được gắn giấy phép CC BY-NC-SA 4.0.
+
+\subsection{Kiểm tra đầu vào và phân chia}
+Notebook chuẩn hóa tên cột, giữ \texttt{text} và \texttt{label}, bỏ khoảng trắng quanh nhãn và chuyển nhãn về chữ thường. Các ký hiệu biểu diễn nhãn thiếu được quy về giá trị thiếu. Sau đó notebook loại văn bản rỗng hoặc thiếu văn bản/nhãn, xác thực tập nhãn, rồi thêm cột \texttt{split} để tổng hợp số liệu.
+
+Validation giảm một dòng qua bước lọc, còn 1\,583 mẫu. Ba tập sau lọc không có giá trị thiếu ở hai trường chính. Kiểm tra các dòng đầy đủ gồm văn bản, nhãn và tên tập cho kết quả 0 dòng trùng hoàn toàn. Train có 11\,425 văn bản duy nhất trên 11\,426 mẫu. Hai thống kê đo các đối tượng khác nhau. Notebook chưa kiểm tra trùng văn bản sau chuẩn hóa giữa các tập.
+\begin{center}
+\captionof{table}{Số lượng và tỷ lệ của từng lớp trong các tập chia sẵn}
+\label{tab:split}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Tập & Tổng & Tiêu cực & Trung tính & Tích cực\\
+\midrule
+Train & 11\,426 & 5\,325 (46,60\%) & 458 (4,01\%) & 5\,643 (49,39\%)\\
+Validation & 1\,583 & 705 (44,54\%) & 73 (4,61\%) & 805 (50,85\%)\\
+Test & 3\,166 & 1\,409 (44,50\%) & 167 (5,27\%) & 1\,590 (50,22\%)\\
+\midrule
+Tổng & 16\,175 & 7\,439 & 698 & 8\,038\\
+\bottomrule
+\end{tabular}
+\end{center}
+\fig{lop}{0.72}{Lớp trung tính chỉ có 698/16\,175 mẫu (4,32\%), so với 7\,439 mẫu tiêu cực và 8\,038 mẫu tích cực.}{fig:classes}
+Dummy baseline luôn chọn lớp tích cực theo phân bố train. Nó có thể đạt Accuracy validation 50,85\% dù bỏ sót toàn bộ lớp trung tính và tiêu cực. Vì vậy, báo cáo theo dõi riêng từng lớp bên cạnh điểm tổng hợp.
+
+\clearpage
+\section{Phân tích khám phá}
+\subsection{Phân bố nhãn và dấu hiệu ngôn ngữ}
+\fig{phan_bo_split}{0.74}{Tỷ lệ trung tính tăng từ 4,01\% trên train lên 5,27\% trên test, khoảng 1,27 điểm phần trăm khi tính trước làm tròn.}{fig:mix}
+Tỷ lệ tiêu cực giảm khoảng 2,10 điểm phần trăm từ train sang test. Các tập có cùng cấu trúc lệch lớp, dù tỷ lệ từng nhãn có thay đổi. Notebook không có mốc thời gian để đánh giá xu hướng theo kỳ học.
+
+\fig{cum_tu}{0.92}{Cụm “nhiệt tình” xuất hiện trong 31,0\% phản hồi tích cực, so với 1,7\% phản hồi tiêu cực. “Không” xuất hiện trong 28,5\% phản hồi tiêu cực và 4,1\% phản hồi tích cực.}{fig:cues}
+Các tỷ lệ tính theo số văn bản trong từng lớp bằng đối sánh chuỗi con, không phân biệt hoa thường. “Không” xuất hiện trong cả ba nhãn (18,9\% ở trung tính), nên cực tính của một câu còn phụ thuộc phần đi sau từ phủ định và ngữ cảnh chung.
+
+\clearpage
+\subsection{Độ dài phản hồi}
+\fig{do_dai}{0.82}{Trung vị độ dài của phản hồi tiêu cực, trung tính và tích cực lần lượt là 13, 8 và 10 đơn vị tách bằng khoảng trắng.}{fig:length}
+Số đơn vị trung bình lần lượt là 16,89, 9,82 và 12,15. Số ký tự trung vị lần lượt là 56, 30 và 42. Trong tiếng Việt, tách theo khoảng trắng có thể đếm từng tiếng của một từ nhiều tiếng. Thống kê này dùng làm thước đo độ dài nhất quán, còn phần phân tích lỗi sẽ đối chiếu kết quả theo nhóm độ dài trên test.
+
+\section{Tiền xử lý và biểu diễn văn bản}
+Notebook chuẩn hóa Unicode NFC, chuyển chữ thường, thay URL và địa chỉ email bằng khoảng trắng rồi thu gọn khoảng trắng liên tiếp. Dấu tiếng Việt và dấu câu được giữ trong chuỗi chuẩn hóa. Vectorizer theo từ xử lý dấu câu qua quy tắc tách token, trong khi vectorizer theo ký tự có thể giữ một phần dấu câu trong n-gram. Không có văn bản nào rỗng sau chuẩn hóa ở cả ba tập.
+
+TF-IDF tăng trọng số cho đặc trưng xuất hiện nhiều trong một phản hồi và giảm trọng số khi đặc trưng phổ biến trong nhiều văn bản. Notebook dùng TF dưới tuyến tính \(1+\log(\mathrm{tf})\) với \(\mathrm{tf}>0\). Pipeline học từ vựng và IDF cùng bước \texttt{fit} trên train trong quá trình so sánh. Validation chỉ đi qua phép biến đổi đã học. Với cấu hình cuối, toàn bộ pipeline được khởi tạo lại và fit trên train cộng validation trước khi dự đoán test.
+
+\begin{itemize}
+\item \textbf{Theo từ.} Thử unigram hoặc unigram và bigram. Giữ đặc trưng xuất hiện trong ít nhất hai tài liệu và tối đa 98\% tài liệu, với tối đa 60\,000 đặc trưng. Không dùng bộ tách từ tiếng Việt riêng.
+\item \textbf{Theo ký tự.} Dùng \texttt{char\_wb} với n-gram 3--5 ký tự trong ranh giới từ theo khoảng trắng, \texttt{min\_df=2} và tối đa 80\,000 đặc trưng. Cách biểu diễn này dùng được những đoạn ký tự chung giữa các biến thể cách viết.
+\end{itemize}
+
+\clearpage
+\section{Huấn luyện và lựa chọn mô hình}
+\subsection{Giao thức so sánh}
+Có một cấu hình Dummy và bốn pipeline TF-IDF. Logistic Regression dùng tối đa 2\,000 vòng lặp. LinearSVC dùng \(C=1\). Với các cấu hình cân bằng, \texttt{class\_weight="balanced"} tăng trọng số lỗi ở lớp có ít mẫu trong bước huấn luyện, không thay đổi số mẫu. Điểm validation quyết định mô hình cuối, ưu tiên Macro-F1.
+
+Với \(P_c,R_c\) là precision và recall của lớp \(c\), \(F1_c=2P_cR_c/(P_c+R_c)\). Macro-F1 lấy trung bình \(F1_c\) với ba lớp đóng góp ngang nhau, còn Weighted-F1 lấy trung bình theo số mẫu thực của từng lớp. Accuracy là tỷ lệ dự đoán đúng toàn bộ. Neutral Recall đo tỷ lệ mẫu trung tính thực được nhận diện đúng. Khi phép chia dùng để tính chỉ số theo lớp có mẫu số bằng 0, notebook đặt chỉ số tương ứng bằng 0.
+
+\begin{center}
+\small
+\captionof{table}{Kết quả validation, sắp giảm dần theo Macro-F1}
+\label{tab:val}
+\begin{tabularx}{\linewidth}{@{}Xrrrr@{}}
+\toprule
+\textbf{Cấu hình} & \textbf{Accuracy} & \textbf{Macro-F1} & \textbf{Weighted-F1} & \textbf{Neutral Recall}\\
+\midrule
+Ký tự 3--5 + LinearSVC cân bằng & 0,8996 & \textbf{0,7669} & \textbf{0,9029} & 0,5205\\
+Từ 1--2 + LR cân bằng & 0,8800 & 0,7509 & 0,8880 & 0,5890\\
+Từ 1 + LR cân bằng & 0,8459 & 0,7136 & 0,8682 & \textbf{0,6849}\\
+Từ 1--2 + LR mặc định & \textbf{0,9078} & 0,6754 & 0,8924 & 0,0959\\
+Dummy, lớp phổ biến nhất & 0,5085 & 0,2247 & 0,3429 & 0,0000\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\fig{validation}{0.86}{Thêm bigram vào LR cân bằng tăng Macro-F1 từ 0,7136 lên 0,7509 (+3,73 điểm phần trăm), trong khi Neutral Recall giảm từ 0,6849 xuống 0,5890.}{fig:val}
+Với cùng TF-IDF từ 1--2, cân bằng trọng số tăng Macro-F1 từ 0,6754 lên 0,7509 và Neutral Recall từ 0,0959 lên 0,5890, trong khi Accuracy giảm từ 0,9078 còn 0,8800. Khi giữ LR cân bằng và thêm bigram, precision trung tính tăng từ 0,2427 lên 0,3440, giúp F1 trung tính tăng từ 0,3584 lên 0,4343 dù recall giảm. So sánh LinearSVC với LR thay đổi cả bộ phân loại và biểu diễn nên mức tăng Macro-F1 1,60 điểm phần trăm so với LR cân bằng từ 1--2 là kết quả của toàn cấu hình.
+
+\clearpage
+\section{Đánh giá trên test}
+Sau khi chọn cấu hình ký tự 3--5 + LinearSVC cân bằng, notebook dùng \texttt{clone} để khởi tạo lại pipeline, huấn luyện trên 13\,009 mẫu train và validation, rồi dự đoán 3\,166 mẫu test. Điểm test là Accuracy 0,8812, Macro-Precision 0,7463, Macro-Recall 0,7554, Macro-F1 0,7504 và Weighted-F1 0,8823.
+
+\fig{confusion}{0.60}{Mô hình dự đoán đúng 2\,790/3\,166 mẫu test. Lớp trung tính có 76/167 mẫu đúng và cặp nhầm nhiều nhất là tích cực thành tiêu cực (118 mẫu).}{fig:cm}
+\begin{center}
+\captionof{table}{Đánh giá theo lớp trên test}
+\label{tab:test}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Lớp & Số mẫu & Precision & Recall & F1\\
+\midrule
+Tiêu cực & 1\,409 & 0,8847 & 0,9148 & 0,8995\\
+Trung tính & 167 & 0,4222 & 0,4551 & 0,4380\\
+Tích cực & 1\,590 & 0,9320 & 0,8962 & 0,9138\\
+\bottomrule
+\end{tabular}
+\end{center}
+Hàng biểu diễn nhãn thật và cột biểu diễn nhãn dự đoán. Trong 167 mẫu trung tính, 50 bị gán tiêu cực và 41 bị gán tích cực. Trong 180 dự đoán trung tính, 104 là các mẫu thật thuộc hai lớp còn lại. F1 trung tính 0,4380 làm Macro-F1 thấp hơn Weighted-F1, vốn chịu ảnh hưởng lớn hơn từ hai lớp đông mẫu.
+
+\clearpage
+\section{Phân tích lỗi và diễn giải}
+\subsection{Lỗi theo nhóm độ dài}
+\begin{center}
+\captionof{table}{Kết quả test theo số đơn vị tách bằng khoảng trắng}
+\label{tab:length}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Nhóm & Số mẫu & Accuracy & Macro-Recall & Mẫu trung tính & Recall trung tính\\
+\midrule
+Ngắn (0--5) & 310 & 0,868 & 0,844 & 56 & 0,750\\
+Vừa (6--15) & 1\,878 & 0,886 & 0,732 & 86 & 0,372\\
+Dài (16+) & 978 & 0,876 & 0,619 & 25 & 0,080\\
+\bottomrule
+\end{tabular}
+\end{center}
+\fig{loi_do_dai}{0.73}{Recall trung tính giảm từ 42/56 ở nhóm ngắn (75,0\%) xuống 2/25 ở nhóm dài (8,0\%), trong khi Accuracy cả ba nhóm nằm quanh 87--89\%.}{fig:slices}
+Ở nhóm vừa, 32/86 mẫu trung tính được dự đoán đúng. Ba nhóm cộng lại cho đúng 76 mẫu trung tính, khớp ma trận nhầm lẫn. Nhóm dài chỉ có 25 mẫu trung tính, nên cần giữ cỡ mẫu bên cạnh tỷ lệ. Đây là phân tích mô tả trên test. Độ dài có thể đi cùng khác biệt về nội dung, tỷ lệ lớp và độ rõ của cách diễn đạt.
+
+\subsection{Ví dụ cùng chiều nhầm tích cực thành tiêu cực}
+Trong 376 lỗi test, chiều tích cực sang tiêu cực chiếm 118 lỗi (31,4\%). Hai ví dụ trong notebook cùng có từ “không” nhưng dùng theo ngữ cảnh khác nhau.
+\begin{itemize}
+\item “thầy dạy rất nhiệt tình và giảng kỹ bài không cần cải thiện gì cả .” Phần phủ định nói về việc cần cải thiện, đi cùng lời khen trước đó.
+\item “rất thực tế không dài dòng .” Phủ định “dài dòng” là một phần lời khen, dù cụm có thể xuất hiện trong các câu khác với sắc thái khác.
+\end{itemize}
+Một mẫu khác, “bắt đầu buổi học đúng giờ .”, có nhãn tích cực nhưng diễn đạt gần với mô tả hành vi. Những ví dụ này cho thấy ngữ cảnh phủ định và sắc thái ngầm đáng xem xét khi rà soát lỗi. Chúng không xác định đặc trưng nào đã quyết định từng dự đoán.
+
+\clearpage
+\subsection{Diễn giải hệ số của mô hình tuyến tính}
+\fig{he_so}{0.91}{Trong tám hệ số dương lớn nhất mỗi lớp của LR cân bằng, các đặc trưng nổi bật gồm “nên” và “cần” cho tiêu cực, “không có” cho trung tính, “tốt” và “dễ hiểu” cho tích cực.}{fig:coefs}
+Notebook lấy hệ số của Logistic Regression theo từ đã fit trên train, rồi xếp hạng riêng trong mỗi lớp. Đây là mô hình phụ dùng để xem n-gram dễ đọc. Mô hình được chọn để đánh giá test dùng LinearSVC và n-gram ký tự, nên không thể dùng đồ thị hệ số của LR để quy kết lý do cho một dự đoán cụ thể của LinearSVC.
+
+Trong bốn câu minh họa ngoài test, câu “thầy dạy tốt nhưng bài tập quá nhiều” được dự đoán tích cực. Ví dụ này cho thấy giới hạn của việc dùng một nhãn cho phản hồi có nhiều ý kiến.
+
+\section{Kết luận và hướng mở rộng}
+Cấu hình ký tự và LinearSVC cân bằng có Macro-F1 validation tốt nhất trong các cấu hình đã thử. Kết quả test khả quan ở hai lớp đông mẫu, song Recall lớp trung tính chỉ đạt 45,51\%. Cần theo dõi chỉ số theo lớp khi đánh giá cải tiến.
+
+\begin{itemize}
+\item \textbf{Kiểm tra dữ liệu.} Đo trùng lặp văn bản gốc và sau chuẩn hóa giữa các tập. Nếu có thông tin môn học hoặc lớp, có thể dùng phép chia theo nhóm để kiểm tra khả năng áp dụng cho nhóm mới.
+\item \textbf{Thí nghiệm có kiểm soát.} Giữ cùng bộ phân loại để đối chiếu TF-IDF theo từ với TF-IDF ký tự, rồi thử trọng số lớp trên validation. So sánh Macro-F1, precision và recall trung tính.
+\item \textbf{Mô hình ngữ cảnh.} Có thể thử PhoBERT và rà soát riêng phản hồi đa ý, câu có phủ định và phản hồi trung tính dài. Dùng cùng giao thức chia tập và báo cáo cỡ mẫu theo lát cắt.
+\end{itemize}
+
+\section*{Nguồn và tái lập}
+\addcontentsline{toc}{section}{Nguồn và tái lập}
+Notebook \texttt{text.ipynb} đọc CSV từ \href{https://huggingface.co/datasets/ura-hcmut/UIT-VSFC}{bản sao UIT-VSFC trên Hugging Face}. Bài báo gốc được notebook dẫn là K. V. Nguyen và cộng sự, \emph{UIT-VSFC: Vietnamese Students’ Feedback Corpus for Sentiment Analysis}, KSE 2018.
+
+Số liệu và hình trong báo cáo lấy từ đầu ra đã lưu. Có thể chạy notebook từ đầu trong Jupyter hoặc Colab với kết nối đến nguồn CSV và các thư viện pandas, NumPy, Matplotlib, scikit-learn. Việc chạy lại toàn bộ notebook chưa được xác nhận.
+
+\clearpage
+\appendix
+\section{Mã Python minh họa}
+Các đoạn mã dùng thư viện, biến và dữ liệu từ các ô trước đó trong notebook.
+\subsection{Chuẩn hóa văn bản}
+\begin{lstlisting}[caption={Chuẩn hóa Unicode và khoảng trắng}]
+URL_RE = re.compile(r"https?://\S+|www\.\S+")
+EMAIL_RE = re.compile(r"\b\S+@\S+\b")
+SPACE_RE = re.compile(r"\s+")
+
+def normalize_vi_text(text):
+    text = "" if pd.isna(text) else str(text)
+    text = unicodedata.normalize("NFC", text)
+    text = text.lower().strip()
+    text = URL_RE.sub(" ", text)
+    text = EMAIL_RE.sub(" ", text)
+    return SPACE_RE.sub(" ", text).strip()
+
+for frame in (train_df, valid_df, test_df):
+    frame["text_clean"] = frame["text"].map(normalize_vi_text)
+\end{lstlisting}
+
+\subsection{Cấu hình được chọn và so sánh validation}
+\begin{lstlisting}[caption={Tạo pipeline TF-IDF ký tự và LinearSVC}]
+char_model = Pipeline([
+    ("tfidf", TfidfVectorizer(
+        analyzer="char_wb", ngram_range=(3, 5),
+        min_df=2, sublinear_tf=True, max_features=80_000,
+    )),
+    ("clf", LinearSVC(
+        C=1.0, class_weight="balanced", random_state=RANDOM_STATE,
+    )),
+])
+char_model.fit(train_df["text_clean"], train_df["label"])
+valid_pred = char_model.predict(valid_df["text_clean"])
+char_scores = compute_metrics(valid_df["label"], valid_pred)
+\end{lstlisting}
+Notebook thực hiện bước huấn luyện và dự đoán trên validation tương tự với các cấu hình còn lại, rồi sắp bảng theo Macro-F1. Cột Neutral Recall được lấy từ kết quả tính recall theo từng nhãn với thứ tự cố định.
+
+\clearpage
+\subsection{Huấn luyện lại, chấm điểm và phân tích sai}
+\begin{lstlisting}[caption={Fit lại mô hình đã chọn và đánh giá test}]
+best_name = validation_results.sort_values(
+    "macro_f1", ascending=False
+).iloc[0]["model"]
+train_valid_df = pd.concat([train_df, valid_df], ignore_index=True)
+best_model = clone(model_specs[best_name])
+best_model.fit(train_valid_df["text_clean"], train_valid_df["label"])
+
+test_pred = best_model.predict(test_df["text_clean"])
+test_metrics = compute_metrics(test_df["label"], test_pred)
+cm = confusion_matrix(test_df["label"], test_pred, labels=LABEL_ORDER)
+ConfusionMatrixDisplay(cm, display_labels=LABEL_ORDER).plot(
+    values_format="d", colorbar=False
+)
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Đếm số mẫu nhầm theo cặp nhãn}]
+error_df = test_df[["text", "label"]].copy()
+error_df["prediction"] = test_pred
+error_df = error_df.loc[error_df["label"].ne(error_df["prediction"])]
+error_pairs = (
+    error_df.groupby(["label", "prediction"]).size()
+    .reset_index(name="count")
+    .sort_values("count", ascending=False)
+)
+\end{lstlisting}
+\end{document}

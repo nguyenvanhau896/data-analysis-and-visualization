@@ -1,0 +1,217 @@
+
+\documentclass[final]{hcmut-report}
+\usepackage{tabularx,float,placeins}
+\usepackage[export]{adjustbox}
+\usepackage{xcolor,listings}
+\lstset{basicstyle=\small\ttfamily,breaklines=true,columns=fullflexible}
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\AtBeginDocument{\renewcommand{\contentsname}{Mục lục}\renewcommand{\figurename}{Hình}\renewcommand{\tablename}{Bảng}}
+\coursename{\parbox{.85\linewidth}{\centering Nền tảng lập trình cho\\ phân tích và trực quan dữ liệu}}
+\reporttype{Báo cáo bài tập lớn -- Nhóm G5}
+\title{Dự đoán chấp nhận coupon}
+\advisor{& Lê Thành Sách &}
+\stuname{& Nguyễn Minh Lộc & 2570756 \\ & Nguyễn Văn Hậu & 2570750}
+\reportplace{Thành phố Hồ Chí Minh}
+\reporttime{Học kỳ 261, năm học 2026--2027}
+\setlength{\parskip}{4pt}
+\emergencystretch=2em
+\newcommand{\fig}[4]{\begin{center}\begin{minipage}{\linewidth}\centering\includegraphics[width=#2\linewidth,max height=6.5cm,keepaspectratio]{#1.png}\captionof{figure}{#3}\label{#4}\end{minipage}\end{center}}
+\begin{document}
+\coverpage
+\tableofcontents
+\clearpage
+\section{Bài 1: Dữ liệu bảng -- dự đoán chấp nhận coupon}
+\subsection{Mô tả tập dữ liệu}
+\subsection{Nguồn dữ liệu và bài toán}
+Mỗi dòng biểu diễn một tình huống khảo sát có đề nghị coupon cho người đang di chuyển. Đầu vào gồm thông tin về chuyến đi, người trả lời và coupon. Biến đích \(Y\) nhận 1 nếu người được hỏi chấp nhận coupon và 0 nếu từ chối. Mục tiêu là dự đoán lựa chọn trong tình huống khảo sát.
+
+Tệp CSV có 12\,684 dòng và 26 cột, gồm 25 đặc trưng và một nhãn. Pandas đọc 18 đặc trưng dưới dạng \texttt{object} và 7 đặc trưng dưới dạng số nguyên. \texttt{age} và \texttt{income} được giữ ở dạng phân loại vì có giá trị như \texttt{50plus} và khoảng thu nhập. Bộ dữ liệu do UCI cung cấp với giấy phép CC BY 4.0.
+\begin{center}\begin{minipage}{\linewidth}\centering
+\captionof{table}{Ví dụ về các nhóm biến}
+\begin{tabularx}{\linewidth}{@{}p{.25\linewidth}X@{}}
+\toprule
+\textbf{Nhóm} & \textbf{Ví dụ và ý nghĩa}\\
+\midrule
+Chuyến đi & \texttt{destination}, \texttt{passanger}, \texttt{weather}, \texttt{temperature}, \texttt{time} mô tả điểm đến, người đi cùng, thời tiết, nhiệt độ và thời điểm.\\
+Coupon & \texttt{coupon}, \texttt{expiration}, các chỉ báo thời gian đến điểm nhận và hướng di chuyển.\\
+Người trả lời & \texttt{age}, \texttt{income}, \texttt{occupation}, \texttt{has\_children}, \texttt{Bar}, \texttt{CoffeeHouse} mô tả hồ sơ và thói quen đi ăn uống.\\
+Nhãn & \(Y=0\) từ chối, \(Y=1\) chấp nhận.\\
+\bottomrule
+\end{tabularx}
+\end{minipage}\end{center}
+
+\subsection{Kiểm tra sơ bộ và chia dữ liệu}
+Pandas ghi nhận 13\,370 ô thiếu trong dữ liệu thô. Nhóm xóa 74 dòng trùng hoàn toàn bằng \texttt{drop\_duplicates()} trước khi tách đặc trưng và nhãn. Notebook gọi \texttt{train\_test\_split} hai lần với \texttt{random\_state=42}. Lần đầu tách 20\% làm test. Lần hai lấy 25\% của 80\% còn lại làm validation. Tham số \texttt{stratify} giữ tỷ lệ nhãn gần nhau giữa các tập.
+\begin{center}\begin{minipage}{\linewidth}\centering
+\captionof{table}{Phân chia 12\,610 mẫu sau khi bỏ trùng}
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Tập & Số mẫu & Tỷ lệ & Vai trò\\
+\midrule
+Train & 7\,566 & 60\% & EDA, học tiền xử lý và mô hình\\
+Validation & 2\,522 & 20\% & So sánh và chọn cấu hình\\
+Test & 2\,522 & 20\% & Đánh giá cấu hình đã chọn\\
+\bottomrule
+\end{tabular}
+\end{minipage}\end{center}
+
+
+\subsection{Giá trị thiếu và phân bố nhãn trên train}
+\fig{graphics/tabular/10-1}{0.94}{Cột \texttt{car} thiếu 7\,502/7\,566 giá trị (99,15\%). Mỗi cột thiếu còn lại có từ 62 đến 113 ô thiếu.}{fig:missing}
+Tỷ lệ thiếu của \texttt{car} vượt ngưỡng 95\% dùng trong notebook. Sau khi bỏ cột này, năm cột thiếu còn lại trên train có tổng cộng 457 ô thiếu. Các cột đó ghi nhận tần suất người trả lời đến các loại địa điểm khác nhau.
+
+\fig{graphics/tabular/10-3}{0.75}{Tập train có 56,8\% mẫu chấp nhận và 43,2\% mẫu từ chối, chênh 13,6 điểm phần trăm.}{fig:balance}
+Nếu luôn dự đoán chấp nhận, mô hình sẽ đúng khoảng 56,8\% mẫu trên train nhưng bỏ sót toàn bộ lớp từ chối. Notebook giữ phân bố lớp quan sát được và dùng Macro-F1 để hai lớp đóng góp ngang nhau khi đánh giá.
+
+
+\subsection{Tỷ lệ chấp nhận theo loại coupon và thời hạn}
+Vì \(Y\) chỉ nhận 0 hoặc 1, trung bình \(Y\) trong mỗi nhóm bằng tỷ lệ chấp nhận. Notebook tính đồng thời trung bình và số mẫu trên train để đối chiếu giữa các nhóm.
+\begin{lstlisting}
+train = X_train.copy()
+train['Y'] = y_train
+for cot in ['coupon', 'expiration']:
+    thong_ke = train.groupby(cot)['Y'].agg(['mean', 'count'])
+    print(thong_ke.round(3))
+\end{lstlisting}
+
+\fig{graphics/tabular/12-1}{0.85}{Coupon mang đi đạt 73,3\% (1\,376 mẫu), cao hơn coupon quán bar 41,6\% (1\,182 mẫu) khoảng 31,7 điểm phần trăm.}{fig:coupon}
+Ba nhóm còn lại là nhà hàng dưới 20 (70,0\%, 1\,656 mẫu), quán cà phê (50,0\%, 2\,428 mẫu) và nhà hàng 20--50 (45,6\%, 924 mẫu).
+
+\fig{graphics/tabular/12-3}{0.85}{Coupon hạn 1 ngày đạt 62,6\% (4\,246 mẫu), cao hơn coupon hạn 2 giờ đạt 49,3\% (3\,320 mẫu) khoảng 13,3 điểm phần trăm.}{fig:expiration}
+Các chênh lệch mô tả mối liên hệ trong tập train. Các nhóm có thể đồng thời khác nhau về người trả lời, loại coupon và bối cảnh chuyến đi.
+
+
+\subsection{Chuẩn bị dữ liệu}
+\subsection{Loại cột và điền giá trị thiếu}
+Notebook loại đặc trưng thiếu trên 95\% hoặc có tối đa một giá trị phân biệt trên train. Hai cột thỏa điều kiện là \texttt{car} và \texttt{toCoupon\_GEQ5min}. Cột thứ hai là chỉ báo hằng trên train. Danh sách cột được áp dụng đồng nhất cho cả ba tập, còn 23 đặc trưng trước mã hóa.
+
+Với cột số, notebook điền bằng trung vị train. Với cột phân loại, notebook dùng giá trị phổ biến nhất trên train. Cùng một giá trị điền được dùng cho validation và test. Sau bước này, cả ba tập có 0 ô thiếu.
+\begin{lstlisting}
+for cot in cot_chu:
+    gia_tri_dien = X_train[cot].mode()[0]
+    X_train[cot] = X_train[cot].fillna(gia_tri_dien)
+    X_val[cot] = X_val[cot].fillna(gia_tri_dien)
+    X_test[cot] = X_test[cot].fillna(gia_tri_dien)
+\end{lstlisting}
+
+\subsection{Kiểm tra ngoại lệ bằng IQR}
+Notebook dùng IQR cho \texttt{temperature}. Các đặc trưng số còn lại là biến chỉ báo 0/1. Trên train, \(Q_1=55\), \(Q_3=80\) và \(\mathrm{IQR}=25\). Hai ngưỡng \(Q_1-1{,}5\,\mathrm{IQR}\) và \(Q_3+1{,}5\,\mathrm{IQR}\) lần lượt là 17,5 và 117,5. Ba mức 30, 55 và 80 đều nằm trong khoảng này. Có 0 mẫu ngoài ngưỡng và nhóm giữ toàn bộ mẫu qua bước này.
+
+\subsection{Mã hóa one-hot}
+\texttt{pd.get\_dummies} chuyển từng mức phân loại thành cột chỉ báo, ví dụ \texttt{weather\_Sunny}. Train sau mã hóa có 108 cột, gồm 6 cột số gốc và 102 cột one-hot. \texttt{reindex} đưa validation và test về đúng danh sách và thứ tự cột của train, đồng thời điền 0 cho các cột chỉ báo vắng mặt. Mức chỉ xuất hiện ở validation hoặc test sẽ không tạo cột đầu vào mới.
+\begin{lstlisting}
+X_train_ma = pd.get_dummies(X_train, columns=cot_chu, dtype=int)
+X_val_ma = pd.get_dummies(X_val, columns=cot_chu, dtype=int)
+X_val_ma = X_val_ma.reindex(columns=X_train_ma.columns, fill_value=0)
+\end{lstlisting}
+Notebook áp dụng cùng thao tác cho test. Trước khi huấn luyện, nhóm đổi các ký tự \texttt{<}, \texttt{[} và \texttt{]} trong tên cột để phù hợp với XGBoost.
+
+
+\subsection{So sánh phân phối trước và sau chuẩn hóa}
+Nhóm dùng \texttt{StandardScaler} trên sáu cột số gốc còn lại, gồm nhiệt độ và các biến chỉ báo dạng số có sẵn. Các cột one-hot giữ nguyên 0/1. Với cột có độ lệch chuẩn dương, scaler biến đổi \(x\) thành \(z=(x-\mu_{\mathrm{train}})/\sigma_{\mathrm{train}}\). Validation và test dùng tham số đã học trên train.
+\begin{lstlisting}
+scaler = StandardScaler()
+X_train_ma[cot_so] = scaler.fit_transform(X_train_ma[cot_so])
+X_val_ma[cot_so] = scaler.transform(X_val_ma[cot_so])
+X_test_ma[cot_so] = scaler.transform(X_test_ma[cot_so])
+\end{lstlisting}
+\fig{graphics/tabular/22-0}{1.0}{Nhiệt độ trung bình trên train chuyển từ 63,33 về xấp xỉ 0 theo thang chuẩn hóa. Ba cụm mức nhiệt độ và tổng 7\,566 mẫu được giữ qua phép biến đổi.}{fig:scale}
+Chuẩn hóa thay đổi mức đóng góp của đặc trưng số vào khoảng cách mà KNN và SVM kernel RBF sử dụng. Hình~\ref{fig:scale} mô tả tác động lên phân phối. Để đo tác động lên điểm mô hình, cần huấn luyện và đối chiếu thêm hai cấu hình có và không chuẩn hóa trên cùng cách chia tập.
+
+\subsection{Phân tích và mô hình hóa}
+\subsection{Quy trình và thước đo}
+Nhóm huấn luyện mọi cấu hình trên cùng tập train đã xử lý, lấy dự đoán trên validation và xếp theo Macro-F1. Logistic Regression là mốc so sánh. Các mô hình dùng Scikit-learn, riêng XGBoost dùng \texttt{XGBClassifier} với giao diện tương thích.
+
+Accuracy là tỷ lệ dự đoán đúng. Với lớp \(c\), precision \(P_c\) là tỷ lệ dự đoán lớp \(c\) mà đúng, recall \(R_c\) là tỷ lệ mẫu thực thuộc lớp \(c\) được nhận diện đúng. F1 lấy trung bình điều hòa của hai đại lượng.
+\[
+ \mathrm{Accuracy}=\frac{TP+TN}{TP+TN+FP+FN},
+ \qquad F1_c=\frac{2P_cR_c}{P_c+R_c},
+ \qquad \mathrm{Macro\!-\!F1}=\frac{F1_0+F1_1}{2}.
+\]
+
+
+\subsection{Kết quả trên validation}
+\begin{center}\begin{minipage}{\linewidth}\centering
+\captionof{table}{Tám cấu hình trên validation, sắp theo Macro-F1 giảm dần}
+\label{tab:val}
+\small
+\begin{tabularx}{\linewidth}{@{}lXrr@{}}
+\toprule
+\textbf{Mô hình} & \textbf{Cấu hình} & \textbf{Accuracy} & \textbf{Macro-F1}\\
+\midrule
+\textbf{SVM} & Kernel RBF & \textbf{0,7339} & \textbf{0,7226}\\
+XGBoost & 100 cây, sâu 3, learning rate 0,1 & 0,7324 & 0,7193\\
+Random Forest & 100 cây, độ sâu tối đa 10 & 0,7189 & 0,7009\\
+Cây độ sâu 8 & \texttt{max\_depth=8} & 0,7022 & 0,6900\\
+Logistic Regression & \texttt{max\_iter=1000} (baseline) & 0,6903 & 0,6795\\
+KNN & \(k=5\) & 0,6653 & 0,6552\\
+Naive Bayes & GaussianNB & 0,6221 & 0,6196\\
+Cây độ sâu 3 & \texttt{max\_depth=3} & 0,6416 & 0,5802\\
+\bottomrule
+\end{tabularx}
+\end{minipage}\end{center}
+\fig{graphics/tabular/26-0}{0.95}{SVM đạt Macro-F1 0,7226, tăng 4,31 điểm phần trăm so với Logistic Regression (0,6795). XGBoost đạt 0,7193, thấp hơn SVM 0,33 điểm phần trăm. Nhãn trên thanh được làm tròn đến ba chữ số thập phân.}{fig:models}
+SVM có Accuracy cao nhất trên validation, tăng 4,36 điểm phần trăm so với baseline. XGBoost tăng 3,98 điểm phần trăm Macro-F1 so với baseline. Khoảng cách nhỏ giữa SVM và XGBoost được quan sát trên một lần chia dữ liệu.
+
+Tăng độ sâu tối đa của cây từ 3 lên 8 làm Macro-F1 tăng từ 0,5802 lên 0,6900, tương đương 10,98 điểm phần trăm. Accuracy tăng 6,06 điểm phần trăm. Cây sâu 3 có Accuracy cao hơn GaussianNB, trong khi GaussianNB có Macro-F1 cao hơn. Hai thứ hạng khác nhau cho thấy lựa chọn thước đo ảnh hưởng trực tiếp đến cách đánh giá cấu hình.
+
+
+\subsection{Đánh giá trên test}
+Sau khi chọn theo Macro-F1 validation, nhóm dùng SVM đã huấn luyện trên train để dự đoán 2\,522 mẫu test.
+\begin{center}\begin{minipage}{\linewidth}\centering
+\captionof{table}{Kết quả SVM trên hai tập đánh giá}
+\label{tab:test}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Tập & Số mẫu & Accuracy & Macro-F1\\
+\midrule
+Validation & 2\,522 & 0,7339 & 0,7226\\
+Test & 2\,522 & 0,7276 & 0,7178\\
+\bottomrule
+\end{tabular}
+\end{minipage}\end{center}
+\fig{graphics/tabular/28-1}{0.55}{SVM dự đoán đúng 1\,835/2\,522 mẫu test (72,76\%). Có 408 mẫu từ chối bị dự đoán chấp nhận và 279 mẫu chấp nhận bị dự đoán từ chối.}{fig:cm}
+Hàng trong Hình~\ref{fig:cm} là nhãn thực và cột là nhãn dự đoán. Với chấp nhận là lớp dương, \(TN=683\), \(FP=408\), \(FN=279\) và \(TP=1\,152\). Trong 687 mẫu dự đoán sai, lỗi dự báo chấp nhận nhầm nhiều hơn 129 mẫu.
+\begin{center}\begin{minipage}{\linewidth}\centering
+\captionof{table}{Chỉ số theo lớp, tính từ ma trận nhầm lẫn test}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Lớp & Số mẫu thực & Precision & Recall & F1\\
+\midrule
+Từ chối & 1\,091 & 0,7100 & 0,6260 & 0,6654\\
+Chấp nhận & 1\,431 & 0,7385 & 0,8050 & 0,7703\\
+\bottomrule
+\end{tabular}
+\end{minipage}\end{center}
+Recall lớp chấp nhận cao hơn lớp từ chối khoảng 17,9 điểm phần trăm. So với validation, Accuracy test giảm 0,63 điểm phần trăm và Macro-F1 giảm 0,48 điểm phần trăm theo các giá trị đã làm tròn trong bảng.
+
+
+\subsection{Tổng kết và hướng mở rộng}
+\subsection{Kết luận từ thí nghiệm}
+SVM kernel RBF có Macro-F1 validation cao nhất trong tám cấu hình. Bảng~\ref{tab:val} và Hình~\ref{fig:models} cùng xác nhận mức tăng 4,31 điểm phần trăm so với Logistic Regression. Trên test, SVM đạt Accuracy 0,7276 và Macro-F1 0,7178. Phân tích theo lớp cho thấy dư địa cải thiện rõ nhất nằm ở lớp từ chối, với recall 0,6260.
+
+Hình~\ref{fig:coupon} và Hình~\ref{fig:expiration} định lượng chênh lệch tỷ lệ chấp nhận theo hai đặc trưng. Hình~\ref{fig:scale} đối chiếu cách chuẩn hóa thay đổi thang đo nhiệt độ. Hình~\ref{fig:models} so sánh baseline với các cấu hình mở rộng theo cùng hai thước đo. Các caption dùng số liệu đối chiếu từ notebook và liên kết với bảng kết quả khi phù hợp.
+
+\subsection{Hạn chế và thí nghiệm tiếp theo}
+\begin{itemize}
+\item \textbf{Đơn vị chia tập.} Các tập được chia ngẫu nhiên theo dòng. Nếu một người trả lời nhiều tình huống, câu trả lời của họ có thể xuất hiện ở nhiều tập. Khi có mã người trả lời, có thể chia theo nhóm người rồi đối chiếu với cách chia theo dòng.
+\item \textbf{Độ ổn định của thứ hạng.} SVM chỉ hơn XGBoost 0,33 điểm phần trăm Macro-F1 trên validation. Có thể dùng nhiều lần chia hoặc cross-validation để báo cáo trung bình và độ lệch chuẩn. Đưa tiền xử lý vào \texttt{Pipeline} sẽ giúp học riêng các tham số trong từng fold.
+\item \textbf{Ảnh hưởng của tiền xử lý.} Có thể giữ nguyên cách chia và so sánh SVM có và không chuẩn hóa hoặc đối chiếu điền mode với mã hóa giá trị thiếu thành một mức riêng. Theo dõi đồng thời Macro-F1 và recall lớp từ chối.
+\item \textbf{Khả năng áp dụng.} Nhãn phản ánh trả lời khảo sát. Nếu mục tiêu là dự đoán hành vi đổi coupon, cần kiểm tra trên dữ liệu sử dụng coupon thực tế.
+\end{itemize}
+
+
+
+
+\section*{Tài liệu tham khảo và tái lập}
+\addcontentsline{toc}{section}{Tài liệu tham khảo và tái lập}
+\begin{enumerate}
+\item UCI Machine Learning Repository, In-Vehicle Coupon Recommendation. \url{https://archive.ics.uci.edu/dataset/603/in+vehicle+coupon+recommendation}.
+\item Nguyen và cộng sự, UIT-VSFC: Vietnamese Students' Feedback Corpus for Sentiment Analysis, KSE 2018. Bản dữ liệu: \url{https://huggingface.co/datasets/ura-hcmut/UIT-VSFC}.
+\item UCI Machine Learning Repository, Air Quality. \url{https://doi.org/10.24432/C59K5F}.
+\item Nhóm G5, các notebook và mã nguồn. \url{https://github.com/nguyenvanhau896/data-analysis-and-visualization}.
+\end{enumerate}
+Số liệu và hình được lấy từ các notebook lưu trong kho. Chạy tuần tự các ô trong Colab hoặc Jupyter với các thư viện được nêu trong từng notebook. Mỗi bài cần kèm video và được liên kết từ landing page theo yêu cầu của học phần.
+\end{document}

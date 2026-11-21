@@ -1,0 +1,413 @@
+
+\documentclass[final]{hcmut-report}
+\usepackage{tabularx,float,placeins}
+\usepackage[export]{adjustbox}
+\usepackage{xcolor,listings}
+\lstset{basicstyle=\small\ttfamily,breaklines=true,columns=fullflexible}
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\AtBeginDocument{\renewcommand{\contentsname}{Mục lục}\renewcommand{\figurename}{Hình}\renewcommand{\tablename}{Bảng}}
+\coursename{\parbox{.85\linewidth}{\centering Nền tảng lập trình cho\\ phân tích và trực quan dữ liệu}}
+\reporttype{Báo cáo tổng hợp bài tập lớn -- Nhóm G5}
+\title{Phân tích và trực quan dữ liệu}
+\advisor{& Lê Thành Sách &}
+\stuname{& Nguyễn Minh Lộc & 2570756 \\ & Nguyễn Văn Hậu & 2570750}
+\reportplace{Thành phố Hồ Chí Minh}
+\reporttime{Học kỳ 261, năm học 2026--2027}
+\setlength{\parskip}{4pt}
+\emergencystretch=2em
+\newcommand{\fig}[4]{\begin{center}\begin{minipage}{\linewidth}\centering\includegraphics[width=#2\linewidth,max height=6.5cm,keepaspectratio]{#1.png}\captionof{figure}{#3}\label{#4}\end{minipage}\end{center}}
+\begin{document}
+\coverpage
+\tableofcontents
+\clearpage
+\section*{Tóm tắt}
+\addcontentsline{toc}{section}{Tóm tắt}
+Báo cáo tổng hợp ba bài thực nghiệm. Bài dữ liệu bảng dự đoán việc chấp nhận coupon, bài văn bản phân loại cảm xúc phản hồi sinh viên tiếng Việt, và bài chuỗi thời gian dự báo nồng độ NO\textsubscript{2} trung bình ngày. Mỗi bài trình bày nguồn dữ liệu, chuẩn bị, phân tích khám phá, mô hình và giới hạn kết quả.
+
+Trên tập test, SVM RBF của bài bảng đạt accuracy 0,7276 và Macro-F1 0,7178. LinearSVC ký tự của bài văn bản đạt accuracy 0,8812 và Macro-F1 0,7504. Với chuỗi thời gian, ETS mùa vụ có xu hướng giảm dần được chọn theo MAE trung bình 25,34 trên sáu cửa sổ validation 30 ngày. Sai số chuỗi thời gian tính bằng \(\mu\mathrm{g}/\mathrm{m}^3\). Các số liệu lấy từ đầu ra notebook đã lưu.
+
+\section{Giới thiệu}
+Mục tiêu là áp dụng Python và các thư viện phân tích, trực quan hóa và học máy vào ba dạng dữ liệu. Quy trình gồm mô tả dữ liệu, xử lý giá trị thiếu, khám phá, so sánh mô hình, đánh giá và rút ra hạn chế. Với phân loại, accuracy là tỷ lệ dự đoán đúng; Macro-F1 là trung bình F1 của các lớp với trọng số ngang nhau. Với dự báo, MAE đo sai số tuyệt đối trung bình và RMSE nhạy hơn với các sai số lớn.
+
+
+\clearpage
+\section{Bài 1: Dữ liệu bảng -- dự đoán chấp nhận coupon}
+\subsection{Mô tả tập dữ liệu}
+\subsection{Nguồn dữ liệu và bài toán}
+Mỗi dòng biểu diễn một tình huống khảo sát có đề nghị coupon cho người đang di chuyển. Đầu vào gồm thông tin về chuyến đi, người trả lời và coupon. Biến đích \(Y\) nhận 1 nếu người được hỏi chấp nhận coupon và 0 nếu từ chối. Mục tiêu là dự đoán lựa chọn trong tình huống khảo sát.
+
+Tệp CSV có 12\,684 dòng và 26 cột, gồm 25 đặc trưng và một nhãn. Pandas đọc 18 đặc trưng dưới dạng \texttt{object} và 7 đặc trưng dưới dạng số nguyên. \texttt{age} và \texttt{income} được giữ ở dạng phân loại vì có giá trị như \texttt{50plus} và khoảng thu nhập. Bộ dữ liệu do UCI cung cấp với giấy phép CC BY 4.0.
+\begin{center}\begin{minipage}{\linewidth}\centering
+\captionof{table}{Ví dụ về các nhóm biến}
+\begin{tabularx}{\linewidth}{@{}p{.25\linewidth}X@{}}
+\toprule
+\textbf{Nhóm} & \textbf{Ví dụ và ý nghĩa}\\
+\midrule
+Chuyến đi & \texttt{destination}, \texttt{passanger}, \texttt{weather}, \texttt{temperature}, \texttt{time} mô tả điểm đến, người đi cùng, thời tiết, nhiệt độ và thời điểm.\\
+Coupon & \texttt{coupon}, \texttt{expiration}, các chỉ báo thời gian đến điểm nhận và hướng di chuyển.\\
+Người trả lời & \texttt{age}, \texttt{income}, \texttt{occupation}, \texttt{has\_children}, \texttt{Bar}, \texttt{CoffeeHouse} mô tả hồ sơ và thói quen đi ăn uống.\\
+Nhãn & \(Y=0\) từ chối, \(Y=1\) chấp nhận.\\
+\bottomrule
+\end{tabularx}
+\end{minipage}\end{center}
+
+\subsection{Kiểm tra sơ bộ và chia dữ liệu}
+Pandas ghi nhận 13\,370 ô thiếu trong dữ liệu thô. Nhóm xóa 74 dòng trùng hoàn toàn bằng \texttt{drop\_duplicates()} trước khi tách đặc trưng và nhãn. Notebook gọi \texttt{train\_test\_split} hai lần với \texttt{random\_state=42}. Lần đầu tách 20\% làm test. Lần hai lấy 25\% của 80\% còn lại làm validation. Tham số \texttt{stratify} giữ tỷ lệ nhãn gần nhau giữa các tập.
+\begin{center}\begin{minipage}{\linewidth}\centering
+\captionof{table}{Phân chia 12\,610 mẫu sau khi bỏ trùng}
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Tập & Số mẫu & Tỷ lệ & Vai trò\\
+\midrule
+Train & 7\,566 & 60\% & EDA, học tiền xử lý và mô hình\\
+Validation & 2\,522 & 20\% & So sánh và chọn cấu hình\\
+Test & 2\,522 & 20\% & Đánh giá cấu hình đã chọn\\
+\bottomrule
+\end{tabular}
+\end{minipage}\end{center}
+
+
+\subsection{Giá trị thiếu và phân bố nhãn trên train}
+\fig{graphics/tabular/10-1}{0.94}{Cột \texttt{car} thiếu 7\,502/7\,566 giá trị (99,15\%). Mỗi cột thiếu còn lại có từ 62 đến 113 ô thiếu.}{fig:missing}
+Tỷ lệ thiếu của \texttt{car} vượt ngưỡng 95\% dùng trong notebook. Sau khi bỏ cột này, năm cột thiếu còn lại trên train có tổng cộng 457 ô thiếu. Các cột đó ghi nhận tần suất người trả lời đến các loại địa điểm khác nhau.
+
+\fig{graphics/tabular/10-3}{0.75}{Tập train có 56,8\% mẫu chấp nhận và 43,2\% mẫu từ chối, chênh 13,6 điểm phần trăm.}{fig:balance}
+Nếu luôn dự đoán chấp nhận, mô hình sẽ đúng khoảng 56,8\% mẫu trên train nhưng bỏ sót toàn bộ lớp từ chối. Notebook giữ phân bố lớp quan sát được và dùng Macro-F1 để hai lớp đóng góp ngang nhau khi đánh giá.
+
+
+\subsection{Tỷ lệ chấp nhận theo loại coupon và thời hạn}
+Vì \(Y\) chỉ nhận 0 hoặc 1, trung bình \(Y\) trong mỗi nhóm bằng tỷ lệ chấp nhận. Notebook tính đồng thời trung bình và số mẫu trên train để đối chiếu giữa các nhóm.
+\begin{lstlisting}
+train = X_train.copy()
+train['Y'] = y_train
+for cot in ['coupon', 'expiration']:
+    thong_ke = train.groupby(cot)['Y'].agg(['mean', 'count'])
+    print(thong_ke.round(3))
+\end{lstlisting}
+
+\fig{graphics/tabular/12-1}{0.85}{Coupon mang đi đạt 73,3\% (1\,376 mẫu), cao hơn coupon quán bar 41,6\% (1\,182 mẫu) khoảng 31,7 điểm phần trăm.}{fig:coupon}
+Ba nhóm còn lại là nhà hàng dưới 20 (70,0\%, 1\,656 mẫu), quán cà phê (50,0\%, 2\,428 mẫu) và nhà hàng 20--50 (45,6\%, 924 mẫu).
+
+\fig{graphics/tabular/12-3}{0.85}{Coupon hạn 1 ngày đạt 62,6\% (4\,246 mẫu), cao hơn coupon hạn 2 giờ đạt 49,3\% (3\,320 mẫu) khoảng 13,3 điểm phần trăm.}{fig:expiration}
+Các chênh lệch mô tả mối liên hệ trong tập train. Các nhóm có thể đồng thời khác nhau về người trả lời, loại coupon và bối cảnh chuyến đi.
+
+
+\subsection{Chuẩn bị dữ liệu}
+\subsection{Loại cột và điền giá trị thiếu}
+Notebook loại đặc trưng thiếu trên 95\% hoặc có tối đa một giá trị phân biệt trên train. Hai cột thỏa điều kiện là \texttt{car} và \texttt{toCoupon\_GEQ5min}. Cột thứ hai là chỉ báo hằng trên train. Danh sách cột được áp dụng đồng nhất cho cả ba tập, còn 23 đặc trưng trước mã hóa.
+
+Với cột số, notebook điền bằng trung vị train. Với cột phân loại, notebook dùng giá trị phổ biến nhất trên train. Cùng một giá trị điền được dùng cho validation và test. Sau bước này, cả ba tập có 0 ô thiếu.
+\begin{lstlisting}
+for cot in cot_chu:
+    gia_tri_dien = X_train[cot].mode()[0]
+    X_train[cot] = X_train[cot].fillna(gia_tri_dien)
+    X_val[cot] = X_val[cot].fillna(gia_tri_dien)
+    X_test[cot] = X_test[cot].fillna(gia_tri_dien)
+\end{lstlisting}
+
+\subsection{Kiểm tra ngoại lệ bằng IQR}
+Notebook dùng IQR cho \texttt{temperature}. Các đặc trưng số còn lại là biến chỉ báo 0/1. Trên train, \(Q_1=55\), \(Q_3=80\) và \(\mathrm{IQR}=25\). Hai ngưỡng \(Q_1-1{,}5\,\mathrm{IQR}\) và \(Q_3+1{,}5\,\mathrm{IQR}\) lần lượt là 17,5 và 117,5. Ba mức 30, 55 và 80 đều nằm trong khoảng này. Có 0 mẫu ngoài ngưỡng và nhóm giữ toàn bộ mẫu qua bước này.
+
+\subsection{Mã hóa one-hot}
+\texttt{pd.get\_dummies} chuyển từng mức phân loại thành cột chỉ báo, ví dụ \texttt{weather\_Sunny}. Train sau mã hóa có 108 cột, gồm 6 cột số gốc và 102 cột one-hot. \texttt{reindex} đưa validation và test về đúng danh sách và thứ tự cột của train, đồng thời điền 0 cho các cột chỉ báo vắng mặt. Mức chỉ xuất hiện ở validation hoặc test sẽ không tạo cột đầu vào mới.
+\begin{lstlisting}
+X_train_ma = pd.get_dummies(X_train, columns=cot_chu, dtype=int)
+X_val_ma = pd.get_dummies(X_val, columns=cot_chu, dtype=int)
+X_val_ma = X_val_ma.reindex(columns=X_train_ma.columns, fill_value=0)
+\end{lstlisting}
+Notebook áp dụng cùng thao tác cho test. Trước khi huấn luyện, nhóm đổi các ký tự \texttt{<}, \texttt{[} và \texttt{]} trong tên cột để phù hợp với XGBoost.
+
+
+\subsection{So sánh phân phối trước và sau chuẩn hóa}
+Nhóm dùng \texttt{StandardScaler} trên sáu cột số gốc còn lại, gồm nhiệt độ và các biến chỉ báo dạng số có sẵn. Các cột one-hot giữ nguyên 0/1. Với cột có độ lệch chuẩn dương, scaler biến đổi \(x\) thành \(z=(x-\mu_{\mathrm{train}})/\sigma_{\mathrm{train}}\). Validation và test dùng tham số đã học trên train.
+\begin{lstlisting}
+scaler = StandardScaler()
+X_train_ma[cot_so] = scaler.fit_transform(X_train_ma[cot_so])
+X_val_ma[cot_so] = scaler.transform(X_val_ma[cot_so])
+X_test_ma[cot_so] = scaler.transform(X_test_ma[cot_so])
+\end{lstlisting}
+\fig{graphics/tabular/22-0}{1.0}{Nhiệt độ trung bình trên train chuyển từ 63,33 về xấp xỉ 0 theo thang chuẩn hóa. Ba cụm mức nhiệt độ và tổng 7\,566 mẫu được giữ qua phép biến đổi.}{fig:scale}
+Chuẩn hóa thay đổi mức đóng góp của đặc trưng số vào khoảng cách mà KNN và SVM kernel RBF sử dụng. Hình~\ref{fig:scale} mô tả tác động lên phân phối. Để đo tác động lên điểm mô hình, cần huấn luyện và đối chiếu thêm hai cấu hình có và không chuẩn hóa trên cùng cách chia tập.
+
+\subsection{Phân tích và mô hình hóa}
+\subsection{Quy trình và thước đo}
+Nhóm huấn luyện mọi cấu hình trên cùng tập train đã xử lý, lấy dự đoán trên validation và xếp theo Macro-F1. Logistic Regression là mốc so sánh. Các mô hình dùng Scikit-learn, riêng XGBoost dùng \texttt{XGBClassifier} với giao diện tương thích.
+
+Accuracy là tỷ lệ dự đoán đúng. Với lớp \(c\), precision \(P_c\) là tỷ lệ dự đoán lớp \(c\) mà đúng, recall \(R_c\) là tỷ lệ mẫu thực thuộc lớp \(c\) được nhận diện đúng. F1 lấy trung bình điều hòa của hai đại lượng.
+\[
+ \mathrm{Accuracy}=\frac{TP+TN}{TP+TN+FP+FN},
+ \qquad F1_c=\frac{2P_cR_c}{P_c+R_c},
+ \qquad \mathrm{Macro\!-\!F1}=\frac{F1_0+F1_1}{2}.
+\]
+
+
+\subsection{Kết quả trên validation}
+\begin{center}\begin{minipage}{\linewidth}\centering
+\captionof{table}{Tám cấu hình trên validation, sắp theo Macro-F1 giảm dần}
+\label{tab:val}
+\small
+\begin{tabularx}{\linewidth}{@{}lXrr@{}}
+\toprule
+\textbf{Mô hình} & \textbf{Cấu hình} & \textbf{Accuracy} & \textbf{Macro-F1}\\
+\midrule
+\textbf{SVM} & Kernel RBF & \textbf{0,7339} & \textbf{0,7226}\\
+XGBoost & 100 cây, sâu 3, learning rate 0,1 & 0,7324 & 0,7193\\
+Random Forest & 100 cây, độ sâu tối đa 10 & 0,7189 & 0,7009\\
+Cây độ sâu 8 & \texttt{max\_depth=8} & 0,7022 & 0,6900\\
+Logistic Regression & \texttt{max\_iter=1000} (baseline) & 0,6903 & 0,6795\\
+KNN & \(k=5\) & 0,6653 & 0,6552\\
+Naive Bayes & GaussianNB & 0,6221 & 0,6196\\
+Cây độ sâu 3 & \texttt{max\_depth=3} & 0,6416 & 0,5802\\
+\bottomrule
+\end{tabularx}
+\end{minipage}\end{center}
+\fig{graphics/tabular/26-0}{0.95}{SVM đạt Macro-F1 0,7226, tăng 4,31 điểm phần trăm so với Logistic Regression (0,6795). XGBoost đạt 0,7193, thấp hơn SVM 0,33 điểm phần trăm. Nhãn trên thanh được làm tròn đến ba chữ số thập phân.}{fig:models}
+SVM có Accuracy cao nhất trên validation, tăng 4,36 điểm phần trăm so với baseline. XGBoost tăng 3,98 điểm phần trăm Macro-F1 so với baseline. Khoảng cách nhỏ giữa SVM và XGBoost được quan sát trên một lần chia dữ liệu.
+
+Tăng độ sâu tối đa của cây từ 3 lên 8 làm Macro-F1 tăng từ 0,5802 lên 0,6900, tương đương 10,98 điểm phần trăm. Accuracy tăng 6,06 điểm phần trăm. Cây sâu 3 có Accuracy cao hơn GaussianNB, trong khi GaussianNB có Macro-F1 cao hơn. Hai thứ hạng khác nhau cho thấy lựa chọn thước đo ảnh hưởng trực tiếp đến cách đánh giá cấu hình.
+
+
+\subsection{Đánh giá trên test}
+Sau khi chọn theo Macro-F1 validation, nhóm dùng SVM đã huấn luyện trên train để dự đoán 2\,522 mẫu test.
+\begin{center}\begin{minipage}{\linewidth}\centering
+\captionof{table}{Kết quả SVM trên hai tập đánh giá}
+\label{tab:test}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Tập & Số mẫu & Accuracy & Macro-F1\\
+\midrule
+Validation & 2\,522 & 0,7339 & 0,7226\\
+Test & 2\,522 & 0,7276 & 0,7178\\
+\bottomrule
+\end{tabular}
+\end{minipage}\end{center}
+\fig{graphics/tabular/28-1}{0.55}{SVM dự đoán đúng 1\,835/2\,522 mẫu test (72,76\%). Có 408 mẫu từ chối bị dự đoán chấp nhận và 279 mẫu chấp nhận bị dự đoán từ chối.}{fig:cm}
+Hàng trong Hình~\ref{fig:cm} là nhãn thực và cột là nhãn dự đoán. Với chấp nhận là lớp dương, \(TN=683\), \(FP=408\), \(FN=279\) và \(TP=1\,152\). Trong 687 mẫu dự đoán sai, lỗi dự báo chấp nhận nhầm nhiều hơn 129 mẫu.
+\begin{center}\begin{minipage}{\linewidth}\centering
+\captionof{table}{Chỉ số theo lớp, tính từ ma trận nhầm lẫn test}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Lớp & Số mẫu thực & Precision & Recall & F1\\
+\midrule
+Từ chối & 1\,091 & 0,7100 & 0,6260 & 0,6654\\
+Chấp nhận & 1\,431 & 0,7385 & 0,8050 & 0,7703\\
+\bottomrule
+\end{tabular}
+\end{minipage}\end{center}
+Recall lớp chấp nhận cao hơn lớp từ chối khoảng 17,9 điểm phần trăm. So với validation, Accuracy test giảm 0,63 điểm phần trăm và Macro-F1 giảm 0,48 điểm phần trăm theo các giá trị đã làm tròn trong bảng.
+
+
+\subsection{Tổng kết và hướng mở rộng}
+\subsection{Kết luận từ thí nghiệm}
+SVM kernel RBF có Macro-F1 validation cao nhất trong tám cấu hình. Bảng~\ref{tab:val} và Hình~\ref{fig:models} cùng xác nhận mức tăng 4,31 điểm phần trăm so với Logistic Regression. Trên test, SVM đạt Accuracy 0,7276 và Macro-F1 0,7178. Phân tích theo lớp cho thấy dư địa cải thiện rõ nhất nằm ở lớp từ chối, với recall 0,6260.
+
+Hình~\ref{fig:coupon} và Hình~\ref{fig:expiration} định lượng chênh lệch tỷ lệ chấp nhận theo hai đặc trưng. Hình~\ref{fig:scale} đối chiếu cách chuẩn hóa thay đổi thang đo nhiệt độ. Hình~\ref{fig:models} so sánh baseline với các cấu hình mở rộng theo cùng hai thước đo. Các caption dùng số liệu đối chiếu từ notebook và liên kết với bảng kết quả khi phù hợp.
+
+\subsection{Hạn chế và thí nghiệm tiếp theo}
+\begin{itemize}
+\item \textbf{Đơn vị chia tập.} Các tập được chia ngẫu nhiên theo dòng. Nếu một người trả lời nhiều tình huống, câu trả lời của họ có thể xuất hiện ở nhiều tập. Khi có mã người trả lời, có thể chia theo nhóm người rồi đối chiếu với cách chia theo dòng.
+\item \textbf{Độ ổn định của thứ hạng.} SVM chỉ hơn XGBoost 0,33 điểm phần trăm Macro-F1 trên validation. Có thể dùng nhiều lần chia hoặc cross-validation để báo cáo trung bình và độ lệch chuẩn. Đưa tiền xử lý vào \texttt{Pipeline} sẽ giúp học riêng các tham số trong từng fold.
+\item \textbf{Ảnh hưởng của tiền xử lý.} Có thể giữ nguyên cách chia và so sánh SVM có và không chuẩn hóa hoặc đối chiếu điền mode với mã hóa giá trị thiếu thành một mức riêng. Theo dõi đồng thời Macro-F1 và recall lớp từ chối.
+\item \textbf{Khả năng áp dụng.} Nhãn phản ánh trả lời khảo sát. Nếu mục tiêu là dự đoán hành vi đổi coupon, cần kiểm tra trên dữ liệu sử dụng coupon thực tế.
+\end{itemize}
+
+
+
+\section{Bài 2: Dữ liệu văn bản -- phân loại cảm xúc}
+\subsection{Dữ liệu và bài toán}
+UIT-VSFC (\emph{Vietnamese Students’ Feedback Corpus}) gồm phản hồi sinh viên bằng tiếng Việt. Mỗi mẫu có một văn bản và một nhãn cảm xúc. Đầu vào mô hình chỉ là nội dung phản hồi. Đầu ra là một trong ba nhãn \texttt{negative}, \texttt{neutral}, \texttt{positive}. Notebook đọc ba tệp CSV chia sẵn từ bản sao trên Hugging Face. Theo thông tin ghi trong notebook, bản sao được gắn giấy phép CC BY-NC-SA 4.0.
+
+\subsection{Kiểm tra đầu vào và phân chia}
+Notebook chuẩn hóa tên cột, giữ \texttt{text} và \texttt{label}, bỏ khoảng trắng quanh nhãn và chuyển nhãn về chữ thường. Các ký hiệu biểu diễn nhãn thiếu được quy về giá trị thiếu. Sau đó notebook loại văn bản rỗng hoặc thiếu văn bản/nhãn, xác thực tập nhãn, rồi thêm cột \texttt{split} để tổng hợp số liệu.
+
+Validation giảm một dòng qua bước lọc, còn 1\,583 mẫu. Ba tập sau lọc không có giá trị thiếu ở hai trường chính. Kiểm tra cặp văn bản và nhãn cho kết quả 0 dòng trùng; không có văn bản gốc giống hệt giữa các cặp tập. Train có 11\,425 văn bản duy nhất trên 11\,426 mẫu. Hai thống kê đo các đối tượng khác nhau. Notebook chưa kiểm tra trùng văn bản sau chuẩn hóa giữa các tập.
+\begin{center}\begin{minipage}{\linewidth}\centering
+\captionof{table}{Số lượng và tỷ lệ của từng lớp trong các tập chia sẵn}
+\label{tab:split}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Tập & Tổng & Tiêu cực & Trung tính & Tích cực\\
+\midrule
+Train & 11\,426 & 5\,325 (46,60\%) & 458 (4,01\%) & 5\,643 (49,39\%)\\
+Validation & 1\,583 & 705 (44,54\%) & 73 (4,61\%) & 805 (50,85\%)\\
+Test & 3\,166 & 1\,409 (44,50\%) & 167 (5,27\%) & 1\,590 (50,22\%)\\
+\midrule
+Tổng & 16\,175 & 7\,439 & 698 & 8\,038\\
+\bottomrule
+\end{tabular}
+\end{minipage}\end{center}
+\fig{graphics/text/lop}{0.72}{Lớp trung tính chỉ có 698/16\,175 mẫu (4,32\%), so với 7\,439 mẫu tiêu cực và 8\,038 mẫu tích cực.}{fig:classes}
+Dummy baseline luôn chọn lớp tích cực theo phân bố train. Nó có thể đạt Accuracy validation 50,85\% dù bỏ sót toàn bộ lớp trung tính và tiêu cực. Vì vậy, báo cáo theo dõi riêng từng lớp bên cạnh điểm tổng hợp.
+
+
+\subsection{Phân tích khám phá}
+\subsection{Phân bố nhãn và dấu hiệu ngôn ngữ}
+\fig{graphics/text/phan_bo_split}{0.74}{Tỷ lệ trung tính tăng từ 4,01\% trên train lên 5,27\% trên test, khoảng 1,27 điểm phần trăm khi tính trước làm tròn.}{fig:mix}
+Tỷ lệ tiêu cực giảm khoảng 2,10 điểm phần trăm từ train sang test. Các tập có cùng cấu trúc lệch lớp, dù tỷ lệ từng nhãn có thay đổi. Notebook không có mốc thời gian để đánh giá xu hướng theo kỳ học.
+
+\fig{graphics/text/cum_tu}{0.92}{Cụm “nhiệt tình” xuất hiện trong 31,0\% phản hồi tích cực, so với 1,7\% phản hồi tiêu cực. “Không” xuất hiện trong 28,5\% phản hồi tiêu cực và 4,1\% phản hồi tích cực.}{fig:cues}
+Các tỷ lệ tính theo số văn bản trong từng lớp bằng đối sánh chuỗi con, không phân biệt hoa thường. “Không” xuất hiện trong cả ba nhãn (18,9\% ở trung tính), nên cực tính của một câu còn phụ thuộc phần đi sau từ phủ định và ngữ cảnh chung.
+
+
+\subsection{Độ dài phản hồi}
+\fig{graphics/text/do_dai}{0.82}{Trung vị độ dài của phản hồi tiêu cực, trung tính và tích cực lần lượt là 13, 8 và 10 đơn vị tách bằng khoảng trắng.}{fig:length}
+Số đơn vị trung bình lần lượt là 16,89, 9,82 và 12,15. Số ký tự trung vị lần lượt là 56, 30 và 42. Trong tiếng Việt, tách theo khoảng trắng có thể đếm từng tiếng của một từ nhiều tiếng. Thống kê này dùng làm thước đo độ dài nhất quán, còn phần phân tích lỗi sẽ đối chiếu kết quả theo nhóm độ dài trên test.
+
+\subsection{Tiền xử lý và biểu diễn văn bản}
+Notebook chuẩn hóa Unicode NFC, chuyển chữ thường, thay URL và địa chỉ email bằng khoảng trắng rồi thu gọn khoảng trắng liên tiếp. Dấu tiếng Việt và dấu câu được giữ trong chuỗi chuẩn hóa. Vectorizer theo từ xử lý dấu câu qua quy tắc tách token, trong khi vectorizer theo ký tự có thể giữ một phần dấu câu trong n-gram. Không có văn bản nào rỗng sau chuẩn hóa ở cả ba tập.
+
+TF-IDF tăng trọng số cho đặc trưng xuất hiện nhiều trong một phản hồi và giảm trọng số khi đặc trưng phổ biến trong nhiều văn bản. Notebook dùng TF dưới tuyến tính \(1+\log(\mathrm{tf})\) với \(\mathrm{tf}>0\). Pipeline học từ vựng và IDF cùng bước \texttt{fit} trên train trong quá trình so sánh. Validation chỉ đi qua phép biến đổi đã học. Với cấu hình cuối, toàn bộ pipeline được khởi tạo lại và fit trên train cộng validation trước khi dự đoán test.
+
+\begin{itemize}
+\item \textbf{Theo từ.} Thử unigram hoặc unigram và bigram. Giữ đặc trưng xuất hiện trong ít nhất hai tài liệu và tối đa 98\% tài liệu, với tối đa 60\,000 đặc trưng. Không dùng bộ tách từ tiếng Việt riêng.
+\item \textbf{Theo ký tự.} Dùng \texttt{char\_wb} với n-gram 3--5 ký tự trong ranh giới từ theo khoảng trắng, \texttt{min\_df=2} và tối đa 80\,000 đặc trưng. Cách biểu diễn này dùng được những đoạn ký tự chung giữa các biến thể cách viết.
+\end{itemize}
+
+
+\subsection{Huấn luyện và lựa chọn mô hình}
+\subsection{Giao thức so sánh}
+Có một cấu hình Dummy và bốn pipeline TF-IDF. Logistic Regression dùng tối đa 2\,000 vòng lặp. LinearSVC dùng \(C=1\). Với các cấu hình cân bằng, \texttt{class\_weight="balanced"} tăng trọng số lỗi ở lớp có ít mẫu trong bước huấn luyện, không thay đổi số mẫu. Điểm validation quyết định mô hình cuối, ưu tiên Macro-F1.
+
+Với \(P_c,R_c\) là precision và recall của lớp \(c\), \(F1_c=2P_cR_c/(P_c+R_c)\). Macro-F1 lấy trung bình \(F1_c\) với ba lớp đóng góp ngang nhau, còn Weighted-F1 lấy trung bình theo số mẫu thực của từng lớp. Accuracy là tỷ lệ dự đoán đúng toàn bộ. Neutral Recall đo tỷ lệ mẫu trung tính thực được nhận diện đúng. Khi phép chia dùng để tính chỉ số theo lớp có mẫu số bằng 0, notebook đặt chỉ số tương ứng bằng 0.
+
+\begin{center}
+\small
+\captionof{table}{Kết quả validation, sắp giảm dần theo Macro-F1}
+\label{tab:textval}
+\begin{tabularx}{\linewidth}{@{}Xrrrr@{}}
+\toprule
+\textbf{Cấu hình} & \textbf{Accuracy} & \textbf{Macro-F1} & \textbf{Weighted-F1} & \textbf{Neutral Recall}\\
+\midrule
+Ký tự 3--5 + LinearSVC cân bằng & 0,8996 & \textbf{0,7669} & \textbf{0,9029} & 0,5205\\
+Từ 1--2 + LR cân bằng & 0,8800 & 0,7509 & 0,8880 & 0,5890\\
+Từ 1 + LR cân bằng & 0,8459 & 0,7136 & 0,8682 & \textbf{0,6849}\\
+Từ 1--2 + LR mặc định & \textbf{0,9078} & 0,6754 & 0,8924 & 0,0959\\
+Dummy, lớp phổ biến nhất & 0,5085 & 0,2247 & 0,3429 & 0,0000\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\fig{graphics/text/validation}{0.86}{Thêm bigram vào LR cân bằng tăng Macro-F1 từ 0,7136 lên 0,7509 (+3,73 điểm phần trăm), trong khi Neutral Recall giảm từ 0,6849 xuống 0,5890.}{fig:val}
+Với cùng TF-IDF từ 1--2, cân bằng trọng số tăng Macro-F1 từ 0,6754 lên 0,7509 và Neutral Recall từ 0,0959 lên 0,5890, trong khi Accuracy giảm từ 0,9078 còn 0,8800. Khi giữ LR cân bằng và thêm bigram, precision trung tính tăng từ 0,2427 lên 0,3440, giúp F1 trung tính tăng từ 0,3584 lên 0,4343 dù recall giảm. So sánh LinearSVC với LR thay đổi cả bộ phân loại và biểu diễn nên mức tăng Macro-F1 1,60 điểm phần trăm so với LR cân bằng từ 1--2 là kết quả của toàn cấu hình.
+
+
+\subsection{Đánh giá trên test}
+Sau khi chọn cấu hình ký tự 3--5 + LinearSVC cân bằng, notebook dùng \texttt{clone} để khởi tạo lại pipeline, huấn luyện trên 13\,009 mẫu train và validation, rồi dự đoán 3\,166 mẫu test. Điểm test là Accuracy 0,8812, Macro-Precision 0,7463, Macro-Recall 0,7554, Macro-F1 0,7504 và Weighted-F1 0,8823.
+
+\fig{graphics/text/confusion}{0.60}{Mô hình dự đoán đúng 2\,790/3\,166 mẫu test. Lớp trung tính có 76/167 mẫu đúng và cặp nhầm nhiều nhất là tích cực thành tiêu cực (118 mẫu).}{fig:textcm}
+\begin{center}\begin{minipage}{\linewidth}\centering
+\captionof{table}{Đánh giá theo lớp trên test}
+\label{tab:texttest}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Lớp & Số mẫu & Precision & Recall & F1\\
+\midrule
+Tiêu cực & 1\,409 & 0,8847 & 0,9148 & 0,8995\\
+Trung tính & 167 & 0,4222 & 0,4551 & 0,4380\\
+Tích cực & 1\,590 & 0,9320 & 0,8962 & 0,9138\\
+\bottomrule
+\end{tabular}
+\end{minipage}\end{center}
+Hàng biểu diễn nhãn thật và cột biểu diễn nhãn dự đoán. Trong 167 mẫu trung tính, 50 bị gán tiêu cực và 41 bị gán tích cực. Trong 180 dự đoán trung tính, 104 là các mẫu thật thuộc hai lớp còn lại. F1 trung tính 0,4380 làm Macro-F1 thấp hơn Weighted-F1, vốn chịu ảnh hưởng lớn hơn từ hai lớp đông mẫu.
+
+
+\subsection{Phân tích lỗi và diễn giải}
+\subsection{Lỗi theo nhóm độ dài}
+\begin{center}\begin{minipage}{\linewidth}\centering
+\captionof{table}{Kết quả test theo số đơn vị tách bằng khoảng trắng}
+\label{tab:length}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Nhóm & Số mẫu & Accuracy & Macro-Recall & Mẫu trung tính & Recall trung tính\\
+\midrule
+Ngắn (0--5) & 310 & 0,868 & 0,844 & 56 & 0,750\\
+Vừa (6--15) & 1\,878 & 0,886 & 0,732 & 86 & 0,372\\
+Dài (16+) & 978 & 0,876 & 0,619 & 25 & 0,080\\
+\bottomrule
+\end{tabular}
+\end{minipage}\end{center}
+\fig{graphics/text/loi_do_dai}{0.73}{Recall trung tính giảm từ 42/56 ở nhóm ngắn (75,0\%) xuống 2/25 ở nhóm dài (8,0\%), trong khi Accuracy cả ba nhóm nằm quanh 87--89\%.}{fig:slices}
+Ở nhóm vừa, 32/86 mẫu trung tính được dự đoán đúng. Ba nhóm cộng lại cho đúng 76 mẫu trung tính, khớp ma trận nhầm lẫn. Nhóm dài chỉ có 25 mẫu trung tính, nên cần giữ cỡ mẫu bên cạnh tỷ lệ. Đây là phân tích mô tả trên test. Độ dài có thể đi cùng khác biệt về nội dung, tỷ lệ lớp và độ rõ của cách diễn đạt.
+
+\subsection{Ví dụ cùng chiều nhầm tích cực thành tiêu cực}
+Trong 376 lỗi test, chiều tích cực sang tiêu cực chiếm 118 lỗi (31,4\%). Hai ví dụ trong notebook cùng có từ “không” nhưng dùng theo ngữ cảnh khác nhau.
+\begin{itemize}
+\item “thầy dạy rất nhiệt tình và giảng kỹ bài không cần cải thiện gì cả .” Phần phủ định nói về việc cần cải thiện, đi cùng lời khen trước đó.
+\item “rất thực tế không dài dòng .” Phủ định “dài dòng” là một phần lời khen, dù cụm có thể xuất hiện trong các câu khác với sắc thái khác.
+\end{itemize}
+Một mẫu khác, “bắt đầu buổi học đúng giờ .”, có nhãn tích cực nhưng diễn đạt gần với mô tả hành vi. Những ví dụ này cho thấy ngữ cảnh phủ định và sắc thái ngầm đáng xem xét khi rà soát lỗi. Chúng không xác định đặc trưng nào đã quyết định từng dự đoán.
+
+
+\subsection{Diễn giải hệ số của mô hình tuyến tính}
+\fig{graphics/text/he_so}{0.91}{Trong tám hệ số dương lớn nhất mỗi lớp của LR cân bằng, các đặc trưng nổi bật gồm “nên” và “cần” cho tiêu cực, “không có” cho trung tính, “tốt” và “dễ hiểu” cho tích cực.}{fig:coefs}
+Notebook lấy hệ số của Logistic Regression theo từ đã fit trên train, rồi xếp hạng riêng trong mỗi lớp. Đây là mô hình phụ dùng để xem n-gram dễ đọc. Mô hình được chọn để đánh giá test dùng LinearSVC và n-gram ký tự, nên không thể dùng đồ thị hệ số của LR để quy kết lý do cho một dự đoán cụ thể của LinearSVC.
+
+Trong bốn câu minh họa ngoài test, câu “thầy dạy tốt nhưng bài tập quá nhiều” được dự đoán tích cực. Ví dụ này cho thấy giới hạn của việc dùng một nhãn cho phản hồi có nhiều ý kiến.
+
+\subsection{Kết luận và hướng mở rộng}
+Cấu hình ký tự và LinearSVC cân bằng có Macro-F1 validation tốt nhất trong các cấu hình đã thử. Kết quả test khả quan ở hai lớp đông mẫu, song Recall lớp trung tính chỉ đạt 45,51\%. Cần theo dõi chỉ số theo lớp khi đánh giá cải tiến.
+
+\begin{itemize}
+\item \textbf{Kiểm tra dữ liệu.} Đo trùng lặp văn bản gốc và sau chuẩn hóa giữa các tập. Nếu có thông tin môn học hoặc lớp, có thể dùng phép chia theo nhóm để kiểm tra khả năng áp dụng cho nhóm mới.
+\item \textbf{Thí nghiệm có kiểm soát.} Giữ cùng bộ phân loại để đối chiếu TF-IDF theo từ với TF-IDF ký tự, rồi thử trọng số lớp trên validation. So sánh Macro-F1, precision và recall trung tính.
+\item \textbf{Mô hình ngữ cảnh.} Có thể thử PhoBERT và rà soát riêng phản hồi đa ý, câu có phủ định và phản hồi trung tính dài. Dùng cùng giao thức chia tập và báo cáo cỡ mẫu theo lát cắt.
+\end{itemize}
+
+
+
+\section{Bài 3: Chuỗi thời gian -- dự báo NO\textsubscript{2}}
+\subsection{Dữ liệu và tiền xử lý}
+Bộ UCI Air Quality ghi nhận các phép đo tại một địa điểm ở đô thị của Ý. Biến đích \texttt{NO2(GT)} là nồng độ NO\textsubscript{2} của máy phân tích tham chiếu, tính bằng \(\mu\mathrm{g}/\mathrm{m}^3\). UCI nêu 9\,358 quan sát; CSV sau xử lý có 9\,357 dòng, từ 10/03/2004 đến 04/04/2005. Giá trị \(-200\) được xem là thiếu; các mốc trùng được lấy trung bình và chuỗi được đưa về lưới giờ đều. Có 1\,642 giờ thiếu (17,55\%). Trung bình ngày lấy trên các giờ hợp lệ, giữ thiếu khi cả ngày không có số đo.
+
+\fig{graphics/time_missing}{.90}{Chuỗi NO\textsubscript{2} theo giờ và tỷ lệ thiếu theo ngày. Trung bình trượt 24 giờ cần ít nhất 12 giờ hợp lệ.}{fig:no2missing}
+
+Theo thống kê mô tả, NO\textsubscript{2} trung bình lúc 19:00 là 150,1 và lúc 04:00 là 58,6. Nhóm 03:00 chỉ có 26 quan sát; sự khác biệt theo giờ cần được đọc cùng độ phủ. Tương quan giữa các chất không chứng minh quan hệ nhân quả.
+
+\fig{graphics/time_profiles}{.95}{Trung bình NO\textsubscript{2} theo giờ, thứ và tháng. Dữ liệu chỉ bao phủ một địa điểm và khoảng 13 tháng.}{fig:profile}
+
+\subsection{Thiết kế và mô hình}
+Chuỗi có 357 ngày quan sát, gồm 327 ngày trước 06/03/2005 và 30 ngày trong giai đoạn cuối. Dự báo được tạo một lần tại mốc cắt, không dùng nhãn tương lai. MAE và RMSE tính trên các ngày có mục tiêu quan sát:
+\[
+\mathrm{MAE}=\frac{1}{n}\sum_{i=1}^{n}|y_i-\hat y_i|,
+\quad
+\mathrm{RMSE}=\sqrt{\frac{1}{n}\sum_{i=1}^{n}(y_i-\hat y_i)^2}.
+\]
+Notebook so sánh giữ giá trị cuối, trung bình theo thứ, xu hướng tuyến tính, ARIMA, SARIMA, SARIMAX, XGBoost hồi quy lặp và tổ hợp 50/50 SARIMA--tuyến tính. Thí nghiệm bổ sung dùng Fourier Ridge, Theta, ETS mùa vụ có xu hướng giảm dần và XGBoost trực tiếp trên phần dư loại xu hướng.
+
+Với đánh giá 30 ngày, sáu mốc cuốn chiếu được cách nhau 28 ngày, nên các cửa sổ kề chồng lấn hai ngày. Các chân trời validation kết thúc trước 30 ngày cuối. Theta và ETS nội suy giá trị thiếu trong lịch sử từng mốc, không nội suy từ giai đoạn tương lai. XGBoost trực tiếp ước lượng xu hướng từ lịch sử tại mốc cắt và huấn luyện riêng cho từng chân trời.
+
+\subsection{Kết quả và đánh giá độ nhạy}
+\begin{center}\begin{minipage}{\linewidth}\centering
+\captionof{table}{MAE trung bình trên sáu mốc validation 30 ngày và MAE trên 30 ngày cuối, đơn vị \(\mu\mathrm{g}/\mathrm{m}^3\)}
+\begin{tabular}{@{}lrr@{}}\toprule
+Mô hình & Validation & 30 ngày cuối \\ \midrule
+ETS mùa vụ giảm dần & \textbf{25,34} & 25,96 \\
+Xu hướng + Fourier Ridge & 26,93 & \textbf{17,11} \\
+Xu hướng tuyến tính & 27,42 & 20,84 \\
+Theta & 27,68 & 28,59 \\
+XGBoost trực tiếp trên phần dư & 29,18 & 19,14 \\
+\bottomrule\end{tabular}
+\end{minipage}\end{center}
+
+\fig{graphics/time_validation}{.85}{ETS có MAE trung bình thấp nhất, 25,34, so với 27,42 của xu hướng tuyến tính. Thanh sai số thể hiện độ lệch chuẩn giữa các mốc.}{fig:timeval}
+
+ETS được chọn theo validation. Fourier Ridge đạt MAE 17,11 ở giai đoạn cuối so với 20,84 của tuyến tính. Tuy nhiên, giai đoạn cuối đã được xem trong các lần phân tích trước, vì vậy không xem đây là phép kiểm tra độc lập mới. Với chân trời 14 ngày của thí nghiệm trước, tổ hợp SARIMA--tuyến tính có MAE trung bình 20,86; hai thí nghiệm có chân trời khác nhau.
+
+\fig{graphics/time_forecast}{.95}{Dự báo 30 ngày cuối và dữ liệu quan sát. Các mô hình được huấn luyện trên lịch sử trước mốc cắt.}{fig:forecast}
+
+Trong 30 ngày cuối, 29 ngày có ít nhất 18 giờ đo hợp lệ. Nếu chỉ chấm các ngày này, Fourier Ridge có MAE 17,16 và tuyến tính 20,79. Đây là kiểm tra độ nhạy của tập chấm, không phải mô hình huấn luyện lại trên ngày đủ độ phủ. Việc thiếu dữ liệu có thể không ngẫu nhiên, do đó các trung bình ngày có thể chưa đại diện đầy đủ.
+
+\section{Kết luận chung}
+Ba bài cho thấy kết quả phụ thuộc cách chia tập và thước đo. SVM RBF dẫn đầu validation bài bảng, LinearSVC ký tự đạt Macro-F1 cao nhất trên validation bài văn bản, còn ETS được chọn theo validation 30 ngày của bài chuỗi. Hướng mở rộng gồm chia theo người trả lời khi có mã nhóm, kiểm tra trùng văn bản sau chuẩn hóa, đánh giá trên dữ liệu thời gian và địa điểm mới, và kiểm tra tác động khi huấn luyện với ngưỡng độ phủ giờ. Các biến thời tiết chỉ được dùng để dự báo nếu giá trị tương lai có sẵn hoặc được dự báo riêng.
+
+\section*{Tài liệu tham khảo và tái lập}
+\addcontentsline{toc}{section}{Tài liệu tham khảo và tái lập}
+\begin{enumerate}
+\item UCI Machine Learning Repository, In-Vehicle Coupon Recommendation. \url{https://archive.ics.uci.edu/dataset/603/in+vehicle+coupon+recommendation}.
+\item Nguyen và cộng sự, UIT-VSFC: Vietnamese Students' Feedback Corpus for Sentiment Analysis, KSE 2018. Bản dữ liệu: \url{https://huggingface.co/datasets/ura-hcmut/UIT-VSFC}.
+\item UCI Machine Learning Repository, Air Quality. \url{https://doi.org/10.24432/C59K5F}.
+\item Nhóm G5, các notebook và mã nguồn. \url{https://github.com/nguyenvanhau896/data-analysis-and-visualization}.
+\end{enumerate}
+Số liệu và hình được lấy từ các notebook lưu trong kho. Chạy tuần tự các ô trong Colab hoặc Jupyter với các thư viện được nêu trong từng notebook. Báo cáo này là bản tổng hợp; đề còn yêu cầu báo cáo PDF và video riêng cho từng bài, landing page và PDF tổng hợp nộp LMS.
+\end{document}

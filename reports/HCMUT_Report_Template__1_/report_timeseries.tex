@@ -1,0 +1,77 @@
+
+\documentclass[final]{hcmut-report}
+\usepackage{tabularx,float,placeins}
+\usepackage[export]{adjustbox}
+\usepackage{xcolor,listings}
+\lstset{basicstyle=\small\ttfamily,breaklines=true,columns=fullflexible}
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\AtBeginDocument{\renewcommand{\contentsname}{Mục lục}\renewcommand{\figurename}{Hình}\renewcommand{\tablename}{Bảng}}
+\coursename{\parbox{.85\linewidth}{\centering Nền tảng lập trình cho\\ phân tích và trực quan dữ liệu}}
+\reporttype{Báo cáo bài tập lớn -- Nhóm G5}
+\title{Dự báo chất lượng không khí}
+\advisor{& Lê Thành Sách &}
+\stuname{& Nguyễn Minh Lộc & 2570756 \\ & Nguyễn Văn Hậu & 2570750}
+\reportplace{Thành phố Hồ Chí Minh}
+\reporttime{Học kỳ 261, năm học 2026--2027}
+\setlength{\parskip}{4pt}
+\emergencystretch=2em
+\newcommand{\fig}[4]{\begin{center}\begin{minipage}{\linewidth}\centering\includegraphics[width=#2\linewidth,max height=6.5cm,keepaspectratio]{#1.png}\captionof{figure}{#3}\label{#4}\end{minipage}\end{center}}
+\begin{document}
+\coverpage
+\tableofcontents
+\clearpage
+\section{Bài 3: Chuỗi thời gian -- dự báo NO\textsubscript{2}}
+\subsection{Dữ liệu và tiền xử lý}
+Bộ UCI Air Quality ghi nhận các phép đo tại một địa điểm ở đô thị của Ý. Biến đích \texttt{NO2(GT)} là nồng độ NO\textsubscript{2} của máy phân tích tham chiếu, tính bằng \(\mu\mathrm{g}/\mathrm{m}^3\). UCI nêu 9\,358 quan sát; CSV sau xử lý có 9\,357 dòng, từ 10/03/2004 đến 04/04/2005. Giá trị \(-200\) được xem là thiếu; các mốc trùng được lấy trung bình và chuỗi được đưa về lưới giờ đều. Có 1\,642 giờ thiếu (17,55\%). Trung bình ngày lấy trên các giờ hợp lệ, giữ thiếu khi cả ngày không có số đo.
+
+\fig{graphics/time_missing}{.90}{Chuỗi NO\textsubscript{2} theo giờ và tỷ lệ thiếu theo ngày. Trung bình trượt 24 giờ cần ít nhất 12 giờ hợp lệ.}{fig:no2missing}
+
+Theo thống kê mô tả, NO\textsubscript{2} trung bình lúc 19:00 là 150,1 và lúc 04:00 là 58,6. Nhóm 03:00 chỉ có 26 quan sát; sự khác biệt theo giờ cần được đọc cùng độ phủ. Tương quan giữa các chất không chứng minh quan hệ nhân quả.
+
+\fig{graphics/time_profiles}{.95}{Trung bình NO\textsubscript{2} theo giờ, thứ và tháng. Dữ liệu chỉ bao phủ một địa điểm và khoảng 13 tháng.}{fig:profile}
+
+\subsection{Thiết kế và mô hình}
+Chuỗi có 357 ngày quan sát, gồm 327 ngày trước 06/03/2005 và 30 ngày trong giai đoạn cuối. Dự báo được tạo một lần tại mốc cắt, không dùng nhãn tương lai. MAE và RMSE tính trên các ngày có mục tiêu quan sát:
+\[
+\mathrm{MAE}=\frac{1}{n}\sum_{i=1}^{n}|y_i-\hat y_i|,
+\quad
+\mathrm{RMSE}=\sqrt{\frac{1}{n}\sum_{i=1}^{n}(y_i-\hat y_i)^2}.
+\]
+Notebook so sánh giữ giá trị cuối, trung bình theo thứ, xu hướng tuyến tính, ARIMA, SARIMA, SARIMAX, XGBoost hồi quy lặp và tổ hợp 50/50 SARIMA--tuyến tính. Thí nghiệm bổ sung dùng Fourier Ridge, Theta, ETS mùa vụ có xu hướng giảm dần và XGBoost trực tiếp trên phần dư loại xu hướng.
+
+Với đánh giá 30 ngày, sáu mốc cuốn chiếu được cách nhau 28 ngày, nên các cửa sổ kề chồng lấn hai ngày. Các chân trời validation kết thúc trước 30 ngày cuối. Theta và ETS nội suy giá trị thiếu trong lịch sử từng mốc, không nội suy từ giai đoạn tương lai. XGBoost trực tiếp ước lượng xu hướng từ lịch sử tại mốc cắt và huấn luyện riêng cho từng chân trời.
+
+\subsection{Kết quả và đánh giá độ nhạy}
+\begin{center}\begin{minipage}{\linewidth}\centering
+\captionof{table}{MAE trung bình trên sáu mốc validation 30 ngày và MAE trên 30 ngày cuối, đơn vị \(\mu\mathrm{g}/\mathrm{m}^3\)}
+\begin{tabular}{@{}lrr@{}}\toprule
+Mô hình & Validation & 30 ngày cuối \\ \midrule
+ETS mùa vụ giảm dần & \textbf{25,34} & 25,96 \\
+Xu hướng + Fourier Ridge & 26,93 & \textbf{17,11} \\
+Xu hướng tuyến tính & 27,42 & 20,84 \\
+Theta & 27,68 & 28,59 \\
+XGBoost trực tiếp trên phần dư & 29,18 & 19,14 \\
+\bottomrule\end{tabular}
+\end{minipage}\end{center}
+
+\fig{graphics/time_validation}{.85}{ETS có MAE trung bình thấp nhất, 25,34, so với 27,42 của xu hướng tuyến tính. Thanh sai số thể hiện độ lệch chuẩn giữa các mốc.}{fig:timeval}
+
+ETS được chọn theo validation. Fourier Ridge đạt MAE 17,11 ở giai đoạn cuối so với 20,84 của tuyến tính. Tuy nhiên, giai đoạn cuối đã được xem trong các lần phân tích trước, vì vậy không xem đây là phép kiểm tra độc lập mới. Với chân trời 14 ngày của thí nghiệm trước, tổ hợp SARIMA--tuyến tính có MAE trung bình 20,86; hai thí nghiệm có chân trời khác nhau.
+
+\fig{graphics/time_forecast}{.95}{Dự báo 30 ngày cuối và dữ liệu quan sát. Các mô hình được huấn luyện trên lịch sử trước mốc cắt.}{fig:forecast}
+
+Trong 30 ngày cuối, 29 ngày có ít nhất 18 giờ đo hợp lệ. Nếu chỉ chấm các ngày này, Fourier Ridge có MAE 17,16 và tuyến tính 20,79. Đây là kiểm tra độ nhạy của tập chấm, không phải mô hình huấn luyện lại trên ngày đủ độ phủ. Việc thiếu dữ liệu có thể không ngẫu nhiên, do đó các trung bình ngày có thể chưa đại diện đầy đủ.
+
+
+\section*{Tài liệu tham khảo và tái lập}
+\addcontentsline{toc}{section}{Tài liệu tham khảo và tái lập}
+\begin{enumerate}
+\item UCI Machine Learning Repository, In-Vehicle Coupon Recommendation. \url{https://archive.ics.uci.edu/dataset/603/in+vehicle+coupon+recommendation}.
+\item Nguyen và cộng sự, UIT-VSFC: Vietnamese Students' Feedback Corpus for Sentiment Analysis, KSE 2018. Bản dữ liệu: \url{https://huggingface.co/datasets/ura-hcmut/UIT-VSFC}.
+\item UCI Machine Learning Repository, Air Quality. \url{https://doi.org/10.24432/C59K5F}.
+\item Nhóm G5, các notebook và mã nguồn. \url{https://github.com/nguyenvanhau896/data-analysis-and-visualization}.
+\end{enumerate}
+Số liệu và hình được lấy từ các notebook lưu trong kho. Chạy tuần tự các ô trong Colab hoặc Jupyter với các thư viện được nêu trong từng notebook. Mỗi bài cần kèm video và được liên kết từ landing page theo yêu cầu của học phần.
+\end{document}

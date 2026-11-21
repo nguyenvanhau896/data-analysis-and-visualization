@@ -1,0 +1,308 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm,headheight=16pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}
+\usepackage{graphicx,booktabs,tabularx,amsmath,xcolor,caption,fancyhdr,listings}
+\usepackage[colorlinks=true,linkcolor=teal,urlcolor=teal]{hyperref}
+\definecolor{ink}{HTML}{153349}
+\definecolor{accent}{HTML}{116D67}
+\definecolor{codebg}{HTML}{F0F5F6}
+\hypersetup{pdftitle={Dự báo nồng độ NO2 đô thị},pdfauthor={Nguyễn Minh Lộc và Nguyễn Văn Hậu}}
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\lstlistingname}{Mã}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.17}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily Nền tảng lập trình Python}
+\fancyhead[R]{\small\sffamily Dự báo nồng độ NO\textsubscript{2} đô thị}
+\fancyfoot[R]{\small\sffamily\thepage}
+\lstset{language=Python,basicstyle=\small\ttfamily,keywordstyle=\color{accent},
+ backgroundcolor=\color{codebg},frame=single,rulecolor=\color{codebg},
+ breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false}
+\newcommand{\fig}[4]{\begin{center}
+\includegraphics[width=#2\linewidth]{hinh/#1.png}
+\captionof{figure}{#3}\label{#4}
+\end{center}}
+\begin{document}
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{26mm}
+{\sffamily\large\color{accent} MÔN NỀN TẢNG LẬP TRÌNH PYTHON\par}
+\vspace{4mm}
+{\color{accent}\rule{\linewidth}{1.3pt}}
+\vspace{15mm}
+
+{\sffamily\Large Báo cáo bài tập lớn\par}
+\vspace{4mm}
+{\sffamily\bfseries\fontsize{28}{34}\selectfont\color{ink}
+Dự báo nồng độ NO\textsubscript{2} đô thị\\
+từ chuỗi đo theo thời gian\par}
+\vspace{6mm}
+{\large Phân tích chuỗi thời gian và so sánh mô hình dự báo\par}
+
+\vspace{24mm}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Sinh viên thực hiện} & \textbf{MSSV}\\
+\midrule
+Nguyễn Minh Lộc & 2570756\\
+Nguyễn Văn Hậu & 2570750\\
+\bottomrule
+\end{tabular}
+
+\vfill
+{\small\color{ink} UCI Air Quality \textbullet{} UCI Machine Learning Repository\par}
+\end{titlepage}
+
+\section*{Tóm tắt}
+Báo cáo khảo sát biến động nồng độ nitơ điôxít (NO\textsubscript{2}) trong bộ UCI Air Quality và đánh giá ba phương pháp dự báo trung bình ngày. Chuỗi dữ liệu gồm 9\,357 mốc giờ, trong đó 1\,642 giờ thiếu NO\textsubscript{2}. Sau khi tổng hợp theo ngày, 357 ngày có số liệu. Trong 30 ngày kiểm tra cuối kỳ, xu hướng tuyến tính có MAE 20,84~\(\mu\mathrm{g}/\mathrm{m}^3\), so với 24,40 của phương pháp giữ giá trị cuối và 25,88 của phương pháp trung bình theo thứ.
+
+Thử nghiệm bổ sung tại tám mốc cuốn chiếu với chân trời 14 ngày cho thấy xu hướng tuyến tính có MAE trung bình thấp nhất, 22,92~\(\mu\mathrm{g}/\mathrm{m}^3\), nhưng chỉ đứng đầu ở bốn mốc. Mốc cuối nằm trong 30 ngày kiểm tra, vì vậy hai phép đánh giá có phần dữ liệu chồng lấn.
+{\small\tableofcontents}
+\clearpage
+
+\section{Dữ liệu và câu hỏi nghiên cứu}
+Bài tập dùng \emph{UCI Air Quality}, bộ dữ liệu đo theo giờ tại một điểm triển khai cảm biến ở một đô thị của Ý. Biến đích \texttt{NO2(GT)} là nồng độ NO\textsubscript{2} đo bằng thiết bị tham chiếu, đơn vị \(\mu\mathrm{g}/\mathrm{m}^3\). Bài toán có hai phần: mô tả sự thay đổi theo giờ, thứ và tháng, sau đó dự báo nồng độ NO\textsubscript{2} trung bình ngày từ lịch sử trước mốc dự báo.
+
+Tài liệu mô tả của UCI nêu 9\,358 quan sát. CSV được notebook đọc, sau khi loại cột rỗng và dòng thiếu trường ngày hoặc giờ, có 9\,357 dòng và 15 cột. Báo cáo dùng 9\,357 làm mẫu số cho các thống kê theo giờ. Khoảng thời gian quan sát bắt đầu lúc 18:00 ngày 10/03/2004 và kết thúc lúc 14:00 ngày 04/04/2005.
+
+\begin{center}
+\captionof{table}{Các nhóm cột trong dữ liệu sau khi đọc CSV}
+\begin{tabularx}{\linewidth}{@{}p{.26\linewidth}Xr@{}}
+\toprule
+\textbf{Nhóm} & \textbf{Vai trò} & \textbf{Số cột}\\
+\midrule
+Thời gian & \texttt{Date} và \texttt{Time}, dùng tạo chỉ mục thời gian & 2\\
+Chất ô nhiễm & NO\textsubscript{2} tham chiếu, NOx, CO, NMHC và benzen & 5\\
+Cảm biến & Năm tín hiệu cảm biến ôxít kim loại \texttt{PT08.*} & 5\\
+Khí tượng & Nhiệt độ \texttt{T}, độ ẩm tương đối \texttt{RH} và tuyệt đối \texttt{AH} & 3\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Chuẩn bị chuỗi thời gian}
+Notebook tải ZIP từ UCI, đọc CSV với dấu chấm phẩy phân tách trường và dấu phẩy thập phân. Ngày được đọc theo định dạng ngày/tháng/năm. Giờ, phút và giây được cộng vào ngày dưới dạng khoảng thời gian để xử lý cả trường hợp \texttt{24.00.00}. Giá trị \texttt{-200} được chuyển thành \texttt{NaN}. Mốc thời gian không hợp lệ bị loại, các mốc trùng nếu có được gộp bằng trung bình, rồi sắp xếp theo thời gian.
+
+\texttt{asfreq('h')} tạo lưới giờ đều và giữ các giờ vắng dưới dạng thiếu. Chuỗi có 7\,715 giờ NO\textsubscript{2} hợp lệ và 1\,642 giờ thiếu (17,55\%). Tỷ lệ thiếu của NMHC là 90,23\%, CO 17,99\% và NOx 17,52\%. Notebook giữ các khoảng trống để tránh đưa giá trị nội suy vào mô hình hoặc khi chấm điểm. Ba phương pháp sử dụng nồng độ lịch sử và biến lịch, nên có thể tính trực tiếp trên thang đo gốc.
+
+\clearpage
+\section{Phân tích khám phá}
+\subsection{Tín hiệu theo giờ và độ phủ quan sát}
+\fig{no2_gio}{0.86}{Chuỗi giờ thiếu 1\,642/9\,357 quan sát NO\textsubscript{2} (17,55\%). Biểu đồ dưới cho thấy tỷ lệ thiếu thay đổi theo ngày và một số ngày thiếu toàn bộ số đo.}{fig:hourly}
+Đường trung bình trượt 24 giờ giúp làm rõ dao động chậm hơn so với số đo theo giờ. Notebook cần tối thiểu 12 số đo hợp lệ để tính đường trượt. Biểu đồ thiếu được tính bằng trung bình của chỉ báo thiếu trong mỗi ngày trên lưới giờ, vì vậy hai ngày ở mép chuỗi có thể có mẫu số dưới 24.
+
+\subsection{Mẫu hình theo giờ, thứ và tháng}
+\fig{chu_ky}{0.95}{NO\textsubscript{2} trung bình lúc 19:00 là 150,1 so với 58,6 lúc 04:00. Thứ Sáu đạt 123,5 so với 91,7 vào Chủ nhật, tính theo \(\mu\mathrm{g}/\mathrm{m}^3\).}{fig:profile}
+Hai nhóm 19:00 và 04:00 lần lượt có 337 và 332 số đo. Riêng 03:00 chỉ có 26 số đo, nên cần thận trọng khi đối chiếu giờ này. Thứ Sáu và Chủ nhật lần lượt có 1\,146 và 1\,085 số đo. Theo tháng, tháng 08/2004 có trung bình 70,1 (501 số đo), trong khi tháng 02/2005 đạt 160,7 (642 số đo). Tháng đầu và cuối chỉ được quan sát một phần. Khoảng thời gian gần 13 tháng chỉ đủ để mô tả khác biệt theo lịch trong mẫu.
+
+\clearpage
+\subsection{Liên hệ giữa NO\textsubscript{2} và các biến khác}
+\begin{center}
+\captionof{table}{Tương quan Pearson với NO\textsubscript{2} trên các cặp quan sát hợp lệ}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Biến & \(r\) & Số cặp giờ\\
+\midrule
+NOx & 0,76 & 7\,715\\
+CO & 0,68 & 7\,258\\
+Benzen & 0,61 & 7\,393\\
+Nhiệt độ & \(-0,19\) & 7\,393\\
+Độ ẩm tương đối & \(-0,09\) & 7\,393\\
+Độ ẩm tuyệt đối & \(-0,34\) & 7\,393\\
+\bottomrule
+\end{tabular}
+\end{center}
+NOx có tương quan dương lớn nhất với NO\textsubscript{2} trong các biến được khảo sát. Bảng sử dụng các cặp giờ có đủ hai giá trị, do đó cỡ mẫu khác nhau theo cặp. Tương quan có thể phản ánh những yếu tố chung như thời điểm trong ngày hoặc điều kiện môi trường. Các hệ số này mô tả dữ liệu lịch sử và chưa phản ánh giá trị dự báo của các biến ngoại sinh.
+
+\section{Thiết kế dự báo và chỉ số đánh giá}
+\subsection{Tổng hợp theo ngày và chia theo thời gian}
+Notebook lấy trung bình các số đo hợp lệ trong ngày. Ngày thiếu hoàn toàn giữ giá trị \texttt{NaN}. Chuỗi ngày trải từ 10/03/2004 đến 04/04/2005, với 357 ngày có quan sát và 34 ngày trống. Trung bình các giá trị ngày là 111,91, độ lệch chuẩn 32,46, khoảng quan sát từ 38,04 đến 223,35~\(\mu\mathrm{g}/\mathrm{m}^3\).
+
+Tập huấn luyện gồm 327 ngày hợp lệ trước 06/03/2005. Tập kiểm tra là 30 ngày lịch từ 06/03 đến 04/04/2005 và cả 30 đều có mục tiêu để chấm điểm. Cả ba baseline dự báo từ cùng mốc cắt và giữ tham số cố định trong 30 ngày.
+\fig{no2_ngay}{1.0}{Đường dọc đánh dấu ngày 06/03/2005. Có 327 ngày hợp lệ trước mốc cắt và 30 ngày quan sát được trong giai đoạn test.}{fig:daily}
+
+\clearpage
+\subsection{Ba phương pháp dự báo}
+Với \(t\) là ngày cần dự báo và \(t_0\) là ngày hợp lệ cuối cùng trước giai đoạn test:
+\begin{itemize}
+\item \textbf{Giữ giá trị cuối.} Lấy \(\hat y_t=y_{t_0}\) cho toàn bộ chân trời.
+\item \textbf{Trung bình theo thứ.} Tính một trung bình riêng cho mỗi thứ trong tuần từ tập huấn luyện. Nếu thiếu một thứ, dùng trung bình chung của lịch sử.
+\item \textbf{Xu hướng tuyến tính.} Dùng \texttt{numpy.polyfit} bậc 1 để ước lượng \(\hat y_t=a+bx_t\), trong đó \(x_t\) là số ngày lịch tính từ ngày huấn luyện đầu tiên. Cách này giữ đúng khoảng cách thời gian qua các ngày thiếu.
+\end{itemize}
+
+Với \(e_i=y_i-\hat y_i\) trên các ngày chấm được, hai chỉ số sai số tuyệt đối là
+\[
+ \mathrm{MAE}=\frac{1}{n}\sum_i|e_i|,
+ \qquad
+ \mathrm{RMSE}=\sqrt{\frac{1}{n}\sum_i e_i^2}.
+\]
+Cả hai có đơn vị \(\mu\mathrm{g}/\mathrm{m}^3\). RMSE nhạy hơn với các sai số lớn. sMAPE là trung bình của \(200|e_i|/(|y_i|+|\hat y_i|)\), tính theo phần trăm. Khi cả hai giá trị bằng 0, mã holdout bỏ hạng tử đó và mã cuốn chiếu tính hạng tử bằng 0. Nếu mở rộng thí nghiệm, nên thống nhất quy ước này.
+
+\section{Kết quả dự báo 30 ngày cuối}
+\begin{center}
+\captionof{table}{So sánh ba baseline trên 30 ngày test}
+\label{tab:hold}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Phương pháp} & \textbf{Số ngày} & \textbf{MAE} & \textbf{RMSE} & \textbf{sMAPE (\%)}\\
+\midrule
+Xu hướng tuyến tính & 30 & \textbf{20,84} & \textbf{24,98} & \textbf{15,76}\\
+Giữ giá trị cuối & 30 & 24,40 & 29,61 & 18,10\\
+Trung bình theo thứ & 30 & 25,88 & 30,06 & 20,70\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\fig{du_bao_30_ngay}{0.93}{Xu hướng tuyến tính có MAE 20,84, thấp hơn 3,56~\(\mu\mathrm{g}/\mathrm{m}^3\) (14,6\%) so với giữ giá trị cuối (24,40).}{fig:hold}
+Xu hướng tuyến tính cũng giảm MAE 5,04~\(\mu\mathrm{g}/\mathrm{m}^3\) so với trung bình theo thứ. Đường dự báo tuyến tính biểu diễn biến thiên chậm theo thời gian nên vẫn có thể bỏ lỡ các đỉnh và đáy ngắn hạn.
+
+\clearpage
+\section{Thử nghiệm dự báo cuốn chiếu}
+\subsection{Cửa sổ mở rộng và kết quả từng mốc}
+Notebook bắt đầu ở ngày lịch thứ 180, chọn mốc mới sau mỗi 28 ngày, dự báo 14 ngày tiếp theo và huấn luyện lại trên toàn bộ lịch sử đến từng mốc. Mã chỉ giữ mốc có ít nhất 100 ngày lịch sử hợp lệ và có mục tiêu quan sát được trong chân trời dự báo. Tám mốc có tổng cộng 99 trong 112 ngày dự kiến được chấm. Kết quả trung bình lấy mỗi mốc một trọng số bằng nhau, kể cả khi số ngày chấm khác nhau.
+
+\begin{center}
+\captionof{table}{MAE theo mốc dự báo, đơn vị \(\mu\mathrm{g}/\mathrm{m}^3\)}
+\label{tab:folds}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Mốc} & \textbf{Ngày chấm} & \textbf{Giữ giá trị cuối} & \textbf{Theo thứ} & \textbf{Tuyến tính}\\
+\midrule
+05/09/2004 & 12 & 32,62 & \textbf{27,16} & 29,61\\
+03/10/2004 & 7  & 28,29 & 18,11 & \textbf{17,58}\\
+31/10/2004 & 13 & 31,56 & \textbf{15,54} & 20,77\\
+28/11/2004 & 14 & 17,33 & 16,49 & \textbf{12,55}\\
+26/12/2004 & 11 & 23,73 & 30,06 & \textbf{16,73}\\
+23/01/2005 & 14 & \textbf{30,34} & 39,84 & 31,34\\
+20/02/2005 & 14 & 40,95 & 43,47 & \textbf{27,78}\\
+20/03/2005 & 14 & 14,13 & \textbf{12,46} & 26,98\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\captionof{table}{Điểm trung bình và độ phân tán trên tám mốc}
+\label{tab:roll}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Phương pháp} & \textbf{MAE} & \textbf{ĐLC MAE} & \textbf{RMSE} & \textbf{sMAPE (\%)}\\
+\midrule
+Xu hướng tuyến tính & \textbf{22,92} & 6,91 & \textbf{27,41} & \textbf{20,04}\\
+Trung bình theo thứ & 25,39 & 11,69 & 30,41 & 22,36\\
+Giữ giá trị cuối & 27,37 & 8,69 & 31,99 & 24,92\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\fig{rolling_mae}{0.71}{Xu hướng tuyến tính có MAE trung bình 22,92, thấp hơn 9,7\% so với trung bình theo thứ (25,39). Thanh sai số là độ lệch chuẩn MAE giữa các mốc.}{fig:roll}
+
+\clearpage
+\subsection{Độ ổn định và phần chồng lấn giữa hai phép đánh giá}
+Xu hướng tuyến tính dẫn đầu ở 4/8 mốc, trung bình theo thứ ở 3/8 mốc và giữ giá trị cuối ở 1/8 mốc. Ngày 20/03/2005 là phản ví dụ rõ nhất: MAE tuyến tính là 26,98, cao hơn 12,46 của trung bình theo thứ. Độ lệch chuẩn ở Hình~\ref{fig:roll} đo độ dao động giữa các mốc và không dùng để kết luận ý nghĩa thống kê.
+
+Mốc ngày 20/03 sử dụng một phần lịch sử từ kỳ test 30 ngày và chấm các ngày 21/03--03/04, cũng nằm trong kỳ test đó. Các dự báo cuốn chiếu chỉ dùng quá khứ tại chính mốc dự báo, nhưng kết quả tập hợp có chồng lấn với holdout. Để dùng cuốn chiếu chọn cấu hình rồi báo cáo test độc lập, chỉ dùng các mốc có toàn bộ chân trời kết thúc trước 06/03.
+
+\section{Kết luận, hạn chế và hướng mở rộng}
+Xu hướng tuyến tính cho MAE thấp nhất trong cả kỳ test cuối (20,84) và trung bình tám mốc (22,92). Kết quả theo từng mốc cho thấy lợi thế trung bình không đồng nghĩa với thắng ở mọi giai đoạn.
+
+\begin{itemize}
+\item \textbf{Độ phủ dữ liệu.} 17,55\% số đo giờ bị thiếu. Trung bình ngày của ngày ít số đo có thể dễ bị chi phối bởi giờ còn quan sát. Có thể kiểm tra độ nhạy khi yêu cầu tối thiểu 12 hoặc 18 giờ hợp lệ và báo cáo số ngày bị loại.
+\item \textbf{Phạm vi suy rộng.} Kết quả phản ánh một triển khai tại một đô thị trong khoảng 13 tháng. Cần thêm năm đo hoặc trạm đo để đánh giá chu kỳ năm và khả năng áp dụng sang địa điểm khác.
+\item \textbf{Đối chiếu cấu hình.} Có thể so sánh các baseline với seasonal naive hoặc mô hình tự hồi quy bằng cuốn chiếu trước holdout, cùng chân trời và cùng quy tắc xử lý thiếu. Khi dùng thời tiết hoặc chất ô nhiễm khác, cần xác định giá trị nào thực sự sẵn có tại thời điểm dự báo.
+\end{itemize}
+
+\section*{Tái lập trên Colab hoặc Jupyter}
+\addcontentsline{toc}{section}{Tái lập trên Colab hoặc Jupyter}
+Notebook tải ZIP từ UCI khi chạy và sử dụng pandas, NumPy, Matplotlib cùng IPython. Đầu ra lưu sẵn của ô EDA cho thấy \texttt{AttributeError} do gọi \texttt{.style} trên kết quả của \texttt{display()}. Phụ lục đưa đoạn thay thế để định dạng bảng trước khi hiển thị. Bảng điểm và hình dự báo trong báo cáo được lấy từ các đầu ra đã lưu ở những ô sau. Chưa xác nhận chạy lại toàn bộ notebook.
+
+\section*{Nguồn dữ liệu}
+\addcontentsline{toc}{section}{Nguồn dữ liệu}
+UCI Machine Learning Repository. \emph{Air Quality}. \href{https://doi.org/10.24432/C59K5F}{DOI 10.24432/C59K5F}. Số liệu thực nghiệm trích từ \texttt{optional.ipynb}.
+
+\clearpage
+\appendix
+\section{Mã Python minh họa}
+Các đoạn mã sử dụng biến đã khởi tạo trong notebook. Tên mô hình tiếng Anh trong mã tương ứng theo thứ tự với ba baseline đã trình bày trong báo cáo.
+
+\subsection{Giữ khoảng trống và chia tập theo ngày}
+\begin{lstlisting}[caption={Tổng hợp mục tiêu theo ngày và thiết lập holdout}]
+hourly_no2 = data['NO2(GT)'].asfreq('h')
+daily_no2 = hourly_no2.resample('D').mean()
+last_date = daily_no2.index.max().normalize()
+test_start = last_date - pd.Timedelta(days=29)
+
+train = daily_no2.loc[daily_no2.index < test_start].dropna()
+test = daily_no2.loc[
+    (daily_no2.index >= test_start) & daily_no2.notna()
+]
+\end{lstlisting}
+
+\subsection{Sửa lỗi định dạng bảng số cặp hợp lệ}
+Thay biểu thức \texttt{display(...).style.format(...)} bằng đoạn dưới đây. Bảng \texttt{pair\_counts} được tạo bằng tích ma trận của các chỉ báo có quan sát. Sau khi định dạng bằng \texttt{Styler}, mới truyền bảng cho \texttt{display}.
+\begin{lstlisting}[caption={Định dạng bảng trước khi hiển thị}]
+valid = data[corr_cols].notna().astype(int)
+pair_counts = valid.T @ valid
+display(pair_counts.style.format('{:,.0f}'))
+\end{lstlisting}
+
+\subsection{Ước lượng xu hướng và chấm điểm}
+\begin{lstlisting}[caption={Dự báo bằng hồi quy tuyến tính theo số ngày lịch}]
+t0 = train.index.min()
+x_train = (train.index - t0).total_seconds() / 86400
+x_test = (test.index - t0).total_seconds() / 86400
+slope, intercept = np.polyfit(x_train, train.to_numpy(), 1)
+prediction = pd.Series(slope * x_test + intercept, index=test.index)
+
+paired = pd.concat([test.rename('actual'),
+                    prediction.rename('predicted')], axis=1).dropna()
+error = paired['actual'] - paired['predicted']
+mae = error.abs().mean()
+rmse = np.sqrt((error ** 2).mean())
+denominator = paired['actual'].abs() + paired['predicted'].abs()
+smape = (200 * error.abs() / denominator.replace(0, np.nan)).mean()
+\end{lstlisting}
+
+\clearpage
+\subsection{Tạo các cửa sổ dự báo cuốn chiếu}
+Đoạn dưới tái hiện cách lấy lịch sử và mục tiêu tại từng mốc. Với mỗi cặp lịch sử và mục tiêu, notebook huấn luyện lại cả ba baseline rồi tính sai số trên cùng tập ngày quan sát.
+\begin{lstlisting}[caption={Cửa sổ mở rộng với chân trời 14 ngày}]
+horizon_days = 14
+origin_dates = pd.date_range(
+    daily_no2.index.min() + pd.Timedelta(days=179),
+    daily_no2.index.max() - pd.Timedelta(days=horizon_days),
+    freq='28D',
+)
+for fold, origin in enumerate(origin_dates, start=1):
+    history = daily_no2.loc[:origin].dropna()
+    future_dates = pd.date_range(
+        origin + pd.Timedelta(days=1), periods=horizon_days, freq='D'
+    )
+    actual = daily_no2.reindex(future_dates).dropna()
+    if len(history) < 100 or actual.empty:
+        continue
+
+    start = history.index.min()
+    train_x = (history.index - start).total_seconds() / 86400
+    future_x = (actual.index - start).total_seconds() / 86400
+    slope, intercept = np.polyfit(train_x, history.to_numpy(), 1)
+    by_weekday = history.groupby(history.index.dayofweek).mean()
+    predictions = {
+        'Last observed value': np.repeat(history.iloc[-1], len(actual)),
+        'Training weekday mean': np.array([
+            by_weekday.get(day, history.mean())
+            for day in actual.index.dayofweek
+        ]),
+        'Linear trend': slope * future_x + intercept,
+    }
+    for model_name, values in predictions.items():
+        errors = actual.to_numpy() - values
+        print(fold, model_name, np.abs(errors).mean())
+\end{lstlisting}
+\end{document}
