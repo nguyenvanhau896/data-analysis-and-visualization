@@ -1,24 +1,110 @@
 <!doctype html>
-<html lang="en">
+<html lang="vi">
 <head>
-  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="Vietnamese student feedback sentiment classification with TF-IDF and linear models." />
-  <title>Vietnamese Sentiment Classification | G5</title><link rel="stylesheet" href="../../assets/css/styles.css" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Phần 2: Phân loại cảm xúc phản hồi sinh viên tiếng Việt trên ngữ liệu UIT-VSFC bằng TF-IDF và mô hình tuyến tính." />
+  <title>Phần 2: Dữ liệu văn bản (UIT-VSFC) | Nhóm G5</title>
+  <link rel="stylesheet" href="../../assets/css/styles.css" />
 </head>
 <body>
-  <header class="site-header"><div class="container nav"><a class="brand" href="../../">G5</a><nav class="nav-links" aria-label="Assignment navigation"><a href="../../#assignments">All projects</a><a href="https://github.com/nguyenvanhau896/data-analysis-and-visualization">Repository</a></nav></div></header>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="../../"><span class="brand-badge">G5</span><span>Data Analysis &amp; Visualization</span></a>
+      <nav class="nav-links" aria-label="Điều hướng dự án">
+        <a href="../../#assignments">Tất cả bài</a>
+        <a href="text-notebook.html">Notebook</a>
+        <a href="../../G5-report.pdf" target="_blank" rel="noreferrer">Báo cáo tổng hợp (PDF)</a>
+        <a class="nav-cta" href="https://github.com/nguyenvanhau896/data-analysis-and-visualization" target="_blank" rel="noreferrer">GitHub &nearr;</a>
+      </nav>
+    </div>
+  </header>
+
   <main>
-    <section class="hero"><div class="container"><span class="eyebrow">Text · Vietnamese NLP</span><h1>Understanding student feedback with sentiment classification</h1><p>An end-to-end text analysis of the UIT-VSFC corpus, from data checks and Vietnamese text normalization to TF-IDF model comparison and error analysis.</p><div class="actions"><a class="button" href="text-notebook.html">Explore rendered notebook</a><a class="button secondary" href="https://github.com/nguyenvanhau896/data-analysis-and-visualization/blob/main/notebooks/text.ipynb">Download notebook source</a></div></div></section>
-    <section class="section"><div class="container grid two">
-      <article class="card"><span class="card-kicker">Question &amp; data</span><h2>Can a model read the sentiment?</h2><p><strong>Task:</strong> classify Vietnamese student feedback as negative, neutral, or positive.</p><p><strong>Dataset:</strong> UIT-VSFC (Vietnamese Students' Feedback Corpus), with predefined train, validation, and test splits.</p><p><strong>Data mirror:</strong> CC BY-NC-SA 4.0 as described by the dataset host.</p><a href="https://huggingface.co/datasets/ura-hcmut/UIT-VSFC" target="_blank" rel="noreferrer">Dataset card &rarr;</a></article>
-      <article class="card"><span class="card-kicker">Approach</span><h2>Compare, then inspect</h2><ul class="clean-list"><li>Validate splits, labels, duplicates, and text lengths.</li><li>Normalize Unicode and clean URLs, email addresses, and whitespace.</li><li>Compare a majority baseline with word and character TF-IDF models.</li><li>Select using validation Macro-F1, then evaluate on the held-out test set.</li><li>Review confusion pairs and influential terms to understand errors.</li></ul></article>
-    </div></section>
-    <section class="section"><div class="container results-panel"><div><span class="card-kicker">Notebook output</span><h2>Tables, plots, model scores, and examples</h2><p>Open the executed notebook to inspect the full workflow and reproducible analysis.</p></div><a class="button" href="text-notebook.html">Read the notebook &rarr;</a></div></section>
-    <section class="section"><div class="container grid two">
-      <article class="card"><h2>Project report</h2><p>Read the Vietnamese report on sentiment classification, evaluation, and error analysis.</p><a href="report.pdf">Download PDF report &rarr;</a></article>
-      <article class="card"><h2>Presentation</h2><p>No presentation video link has been provided. For now, use the rendered notebook as the project walkthrough.</p><a href="text-notebook.html">Open project walkthrough &rarr;</a></article>
-    </div></section>
-    <section class="section"><div class="container card"><h2>Workflow</h2><p class="workflow-line">Dataset validation <span>→</span> exploratory analysis <span>→</span> text normalization <span>→</span> TF-IDF models <span>→</span> validation selection <span>→</span> test evaluation <span>→</span> error interpretation</p></div></section>
+    <section class="hero hero-featured">
+      <div class="container">
+        <span class="eyebrow">Phần 2 &middot; Dữ liệu văn bản &middot; NLP tiếng Việt</span>
+        <h1>Phân loại cảm xúc phản hồi sinh viên tiếng Việt</h1>
+        <p>Quy trình xử lý văn bản hoàn chỉnh trên ngữ liệu <em>UIT-VSFC</em>: kiểm tra toàn vẹn dữ liệu, chuẩn hóa tiếng Việt bảo toàn dấu, so sánh TF-IDF từ/ký tự và phân tích lỗi sâu theo độ dài câu.</p>
+        <div class="actions">
+          <a class="button" href="text-notebook.html">Xem notebook chi tiết</a>
+          <a class="button teal" href="../../G5-report.pdf" target="_blank" rel="noreferrer">Báo cáo tổng hợp (PDF)</a>
+          <a class="button secondary" href="https://github.com/nguyenvanhau896/data-analysis-and-visualization/blob/main/notebooks/text.ipynb" target="_blank" rel="noreferrer">Tải tệp .ipynb</a>
+        </div>
+        <div class="project-stats">
+          <div><strong>16.175</strong><span>Phản hồi sạch (3 lớp)</span></div>
+          <div><strong>4,32%</strong><span>Tỷ lệ lớp trung tính</span></div>
+          <div><strong>88,12%</strong><span>Test Accuracy</span></div>
+          <div><strong>0,7504</strong><span>Test Macro-F1</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container grid two">
+        <article class="card">
+          <span class="card-kicker">Bài toán &amp; Dữ liệu</span>
+          <h2>Phân loại 3 sắc thái trên dữ liệu lệch lớp</h2>
+          <p><strong>Nhiệm vụ:</strong> Gán nhãn <code>negative</code>, <code>neutral</code> hoặc <code>positive</code> cho từng câu phản hồi môn học.</p>
+          <p><strong>Nguồn dữ liệu:</strong> UIT-VSFC (Nguyen et al., KSE 2018), bản sao trên Hugging Face (CC BY-NC-SA 4.0) với ba tập chia sẵn: Train (11.426), Validation (1.583) và Test (3.166).</p>
+          <p><a href="https://huggingface.co/datasets/ura-hcmut/UIT-VSFC" target="_blank" rel="noreferrer">Xem thẻ dữ liệu UIT-VSFC &rarr;</a></p>
+        </article>
+        <article class="card">
+          <span class="card-kicker">Phương pháp</span>
+          <h2>So sánh có kiểm soát &amp; phân tích lỗi</h2>
+          <ul class="clean-list">
+            <li>Kiểm tra nhãn khuyết, bản ghi trùng và chênh lệch độ dài giữa ba lớp.</li>
+            <li>Chuẩn hóa Unicode NFC, chữ thường, lọc URL/email và giữ nguyên dấu thanh tiếng Việt.</li>
+            <li>Đối chiếu Dummy baseline, Logistic Regression (unigram/bigram, có/không cân bằng) và LinearSVC ký tự 3&ndash;5.</li>
+            <li>Đánh giá test sau khi huấn luyện lại trên train+val; phân tích lỗi theo độ dài và câu phủ định.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container card">
+        <span class="card-kicker">Kết quả đánh giá</span>
+        <h2>Hiệu năng các cấu hình trên tập validation</h2>
+        <div class="table-wrap">
+          <table class="results-table">
+            <thead>
+              <tr><th>Cấu hình</th><th>Accuracy</th><th>Macro-F1</th><th>Weighted-F1</th><th>Neutral Recall</th></tr>
+            </thead>
+            <tbody>
+              <tr class="highlight-row"><td>TF-IDF ký tự 3&ndash;5 + LinearSVC cân bằng</td><td>0,8996</td><td>0,7669</td><td>0,9029</td><td>0,5205</td></tr>
+              <tr><td>TF-IDF từ 1&ndash;2 + LR cân bằng</td><td>0,8800</td><td>0,7509</td><td>0,8880</td><td>0,5890</td></tr>
+              <tr><td>TF-IDF từ 1 + LR cân bằng</td><td>0,8459</td><td>0,7136</td><td>0,8682</td><td>0,6849</td></tr>
+              <tr><td>TF-IDF từ 1&ndash;2 + LR mặc định</td><td>0,9078</td><td>0,6754</td><td>0,8924</td><td>0,0959</td></tr>
+              <tr><td>Dummy (lớp phổ biến nhất)</td><td>0,5085</td><td>0,2247</td><td>0,3429</td><td>0,0000</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="result-note">Trên 3.166 mẫu test, LinearSVC ký tự đạt Accuracy 0,8812, Macro-F1 0,7504, Weighted-F1 0,8823; F1 lớp tiêu cực 0,8995, tích cực 0,9138 và trung tính 0,4380.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container results-panel">
+        <div>
+          <span class="card-kicker">Notebook đã thực thi</span>
+          <h2>Xem biểu đồ phân tích từ vựng, ma trận nhầm lẫn và ví dụ lỗi</h2>
+          <p>Mở phiên bản web của <code>text.ipynb</code> để kiểm tra toàn bộ quy trình tiền xử lý, kết quả mô hình và hệ số từ khóa nổi bật.</p>
+        </div>
+        <div class="actions" style="margin-top:0">
+          <a class="button" href="text-notebook.html">Mở notebook &rarr;</a>
+          <a class="button secondary" href="report.pdf" target="_blank" rel="noreferrer">PDF riêng Phần 2</a>
+        </div>
+      </div>
+    </section>
   </main>
-  <footer><div class="container"><a href="../../#assignments">&larr; Back to all projects</a><span> · G5 Data Analysis &amp; Visualization</span></div></footer><script src="../../assets/js/main.js"></script>
-</body></html>
+
+  <footer>
+    <div class="container">
+      <a href="../../#assignments">&larr; Quay lại danh sách 3 bài</a>
+      <span>Nhóm G5 &middot; Data Analysis &amp; Visualization</span>
+    </div>
+  </footer>
+  <script src="../../assets/js/main.js"></script>
+</body>
+</html>

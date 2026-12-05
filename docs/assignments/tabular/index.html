@@ -1,10 +1,110 @@
 <!doctype html>
-<html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Exploratory analysis and machine learning for in-vehicle coupon acceptance."><title>In-Vehicle Coupon Recommendation | G5</title><link rel="stylesheet" href="../../assets/css/styles.css"></head>
-<body><header class="site-header"><div class="container nav"><a class="brand" href="../../">G5</a><nav class="nav-links" aria-label="Assignment navigation"><a href="../../#assignments">All projects</a><a href="https://github.com/nguyenvanhau896/data-analysis-and-visualization">Repository</a></nav></div></header>
-<main>
-  <section class="hero"><div class="container"><span class="eyebrow">Tabular data · Classification</span><h1>Who accepts an in-vehicle coupon?</h1><p>We analyze driver, trip, and coupon context to understand acceptance and compare eight classification configurations on a held-out test set.</p><div class="actions"><a class="button" href="tabular-notebook.html">Explore rendered notebook</a><a class="button secondary" href="https://github.com/nguyenvanhau896/data-analysis-and-visualization/blob/main/notebooks/tabular.ipynb">Download notebook source</a></div></div></section>
-  <section class="section"><div class="container grid two"><article class="card"><span class="card-kicker">Question &amp; data</span><h2>Predict coupon acceptance</h2><p><strong>Target:</strong> whether the driver accepts the presented coupon (binary label <code>Y</code>).</p><p><strong>Dataset:</strong> UCI In-Vehicle Coupon Recommendation, with driver context, destination, weather, time, and coupon details.</p><a href="https://archive.ics.uci.edu/dataset/603/in+vehicle+coupon+recommendation" target="_blank" rel="noreferrer">UCI dataset source &rarr;</a></article><article class="card"><span class="card-kicker">Workflow</span><h2>From raw rows to evaluation</h2><ul class="clean-list"><li>Remove exact duplicates and create train, validation, and test splits.</li><li>Explore missingness, class balance, and acceptance by key categories.</li><li>Impute, one-hot encode, and scale using training data only.</li><li>Compare eight model configurations using validation performance.</li><li>Evaluate the selected model once on the held-out test set.</li></ul></article></div></section>
-  <section class="section"><div class="container results-panel"><div><span class="card-kicker">Notebook output</span><h2>See the analysis and model comparison</h2><p>Executed notebook cells include the plots, validation scores, final test metrics, and a short generated summary.</p></div><a class="button" href="tabular-notebook.html">Open notebook &rarr;</a></div></section>
-  <section class="section"><div class="container grid two"><article class="card"><h2>Report</h2><p>Read the Vietnamese report covering the data, model comparison, and results.</p><a href="report.pdf">Download PDF report &rarr;</a></article><article class="card"><h2>Presentation</h2><p>No video URL has been supplied. Use the notebook page as the current project walkthrough.</p><a href="tabular-notebook.html">Open project walkthrough &rarr;</a></article></div></section>
-</main><footer><div class="container"><a href="../../#assignments">&larr; Back to all projects</a><span> · G5 Data Analysis &amp; Visualization</span></div></footer><script src="../../assets/js/main.js"></script></body></html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Phần 1: Phân tích dữ liệu bảng và dự đoán chấp nhận coupon (UCI In-Vehicle Coupon Recommendation)." />
+  <title>Phần 1: Dữ liệu bảng (Coupon) | Nhóm G5</title>
+  <link rel="stylesheet" href="../../assets/css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="../../"><span class="brand-badge">G5</span><span>Data Analysis &amp; Visualization</span></a>
+      <nav class="nav-links" aria-label="Điều hướng dự án">
+        <a href="../../#assignments">Tất cả bài</a>
+        <a href="tabular-notebook.html">Notebook</a>
+        <a href="../../G5-report.pdf" target="_blank" rel="noreferrer">Báo cáo tổng hợp (PDF)</a>
+        <a class="nav-cta" href="https://github.com/nguyenvanhau896/data-analysis-and-visualization" target="_blank" rel="noreferrer">GitHub &nearr;</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero hero-featured">
+      <div class="container">
+        <span class="eyebrow">Phần 1 &middot; Dữ liệu bảng &middot; Phân loại nhị phân</span>
+        <h1>Dự đoán khả năng chấp nhận coupon của người lái xe</h1>
+        <p>Khám phá bối cảnh chuyến đi, hồ sơ người tham gia và đặc tính phiếu giảm giá để so sánh 8 cấu hình học máy trên tập <em>UCI In-Vehicle Coupon Recommendation</em>.</p>
+        <div class="actions">
+          <a class="button" href="tabular-notebook.html">Xem notebook chi tiết</a>
+          <a class="button teal" href="../../G5-report.pdf" target="_blank" rel="noreferrer">Báo cáo tổng hợp (PDF)</a>
+          <a class="button secondary" href="https://github.com/nguyenvanhau896/data-analysis-and-visualization/blob/main/notebooks/tabular.ipynb" target="_blank" rel="noreferrer">Tải tệp .ipynb</a>
+        </div>
+        <div class="project-stats">
+          <div><strong>12.610</strong><span>Mẫu sạch (60/20/20)</span></div>
+          <div><strong>108 cột</strong><span>Sau mã hóa one-hot</span></div>
+          <div><strong>0,7276</strong><span>Test Accuracy (SVM RBF)</span></div>
+          <div><strong>0,7178</strong><span>Test Macro-F1</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container grid two">
+        <article class="card">
+          <span class="card-kicker">Bài toán &amp; Dữ liệu</span>
+          <h2>Dự đoán quyết định chấp nhận coupon</h2>
+          <p><strong>Biến đích:</strong> Nhãn nhị phân <code>Y</code> (1: chấp nhận, 0: từ chối).</p>
+          <p><strong>Nguồn dữ liệu:</strong> UCI In-Vehicle Coupon Recommendation (Wang et al., 2017; giấy phép CC BY 4.0), gồm 12.684 dòng thô và 25 đặc trưng về chuyến đi, thời tiết, thói quen và loại coupon.</p>
+          <p><a href="https://archive.ics.uci.edu/dataset/603/in+vehicle+coupon+recommendation" target="_blank" rel="noreferrer">Xem nguồn dữ liệu UCI &rarr;</a></p>
+        </article>
+        <article class="card">
+          <span class="card-kicker">Quy trình xử lý</span>
+          <h2>Từ dữ liệu thô đến đánh giá test</h2>
+          <ul class="clean-list">
+            <li>Loại 74 dòng trùng lặp và chia phân tầng 60% train / 20% validation / 20% test.</li>
+            <li>Khám phá giá trị thiếu (loại cột <code>car</code> thiếu 99,15% và cột hằng <code>toCoupon_GEQ5min</code>).</li>
+            <li>Điền khuyết, kiểm tra IQR cho nhiệt độ, mã hóa one-hot và chuẩn hóa <code>StandardScaler</code> chỉ học từ train.</li>
+            <li>So sánh 8 cấu hình trên validation theo Macro-F1; chọn SVM nhân RBF và đánh giá một lần trên tập test.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container card">
+        <span class="card-kicker">Kết quả chính</span>
+        <h2>Top cấu hình trên tập validation và kết quả test</h2>
+        <div class="table-wrap">
+          <table class="results-table">
+            <thead>
+              <tr><th>Mô hình</th><th>Cấu hình</th><th>Val Accuracy</th><th>Val Macro-F1</th></tr>
+            </thead>
+            <tbody>
+              <tr class="highlight-row"><td>SVM (chọn cho Test)</td><td>Nhân RBF</td><td>0,7339</td><td>0,7226</td></tr>
+              <tr><td>XGBoost</td><td>100 cây, max_depth=3, lr=0,1</td><td>0,7324</td><td>0,7193</td></tr>
+              <tr><td>Random Forest</td><td>100 cây, max_depth=10</td><td>0,7189</td><td>0,7009</td></tr>
+              <tr><td>Decision Tree</td><td>max_depth=8</td><td>0,7022</td><td>0,6900</td></tr>
+              <tr><td>Logistic Regression (Baseline)</td><td>max_iter=1000</td><td>0,6903</td><td>0,6795</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="result-note">Trên 2.522 mẫu test, SVM nhân RBF đạt Accuracy 0,7276 và Macro-F1 0,7178 (Recall lớp chấp nhận 0,8050; Recall lớp từ chối 0,6260).</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container results-panel">
+        <div>
+          <span class="card-kicker">Notebook đã thực thi</span>
+          <h2>Xem đầy đủ biểu đồ EDA, bảng điểm và ma trận nhầm lẫn</h2>
+          <p>Phiên bản web của <code>tabular.ipynb</code> hiển thị trực tiếp toàn bộ đồ thị, mã nguồn Python (có thể ẩn/hiện) và nhận xét kết quả.</p>
+        </div>
+        <div class="actions" style="margin-top:0">
+          <a class="button" href="tabular-notebook.html">Mở notebook &rarr;</a>
+          <a class="button secondary" href="report.pdf" target="_blank" rel="noreferrer">PDF riêng Phần 1</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <a href="../../#assignments">&larr; Quay lại danh sách 3 bài</a>
+      <span>Nhóm G5 &middot; Data Analysis &amp; Visualization</span>
+    </div>
+  </footer>
+  <script src="../../assets/js/main.js"></script>
+</body>
+</html>

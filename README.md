@@ -1,43 +1,75 @@
-# G5 · Data Analysis & Visualization
+# G5 · Phân tích, Trực quan hóa & Mô hình hóa Dữ liệu
 
-A GitHub Pages portfolio for the group's course projects. The site presents three project notebooks: tabular coupon acceptance, Vietnamese feedback sentiment, and real-world urban air-quality time-series analysis.
+[![Deploy to GitHub Pages](https://github.com/nguyenvanhau896/data-analysis-and-visualization/actions/workflows/pages.yml/badge.svg)](https://github.com/nguyenvanhau896/data-analysis-and-visualization/actions/workflows/pages.yml)
+[![Live Portfolio](https://img.shields.io/badge/GitHub%20Pages-Live%20Demo-2546c7?logo=githubpages&logoColor=white)](https://nguyenvanhau896.github.io/data-analysis-and-visualization/)
+[![Unified Report PDF](https://img.shields.io/badge/B%C3%A1o%20c%C3%A1o%20t%E1%BB%95ng%20h%E1%BB%A3p-PDF-0f766e?logo=adobeacrobatreader&logoColor=white)](docs/G5-report.pdf)
 
-## Project pages
+Kho lưu trữ và trang trình bày trực tuyến (GitHub Pages) bài tập lớn học phần **Nền tảng lập trình cho phân tích và trực quan dữ liệu** — Trường Đại học Bách khoa, ĐHQG TP.HCM (Học kỳ 261, năm học 2026–2027).
 
-- [Tabular: In-Vehicle Coupon Recommendation](docs/assignments/tabular/)
-- [Text: Vietnamese Sentiment Classification](docs/assignments/text/)
-- [Optional: UCI Air Quality Time Series](docs/assignments/optional/)
+- **Giảng viên hướng dẫn:** TS. Lê Thành Sách
+- **Nhóm thực hiện (Nhóm G5):**
+  - Nguyễn Văn Hậu — `2570750`
+  - Nguyễn Minh Lộc — `2570756`
+- **Trang web trực tuyến (GitHub Pages):** https://nguyenvanhau896.github.io/data-analysis-and-visualization/
+- **Báo cáo tổng hợp đầy đủ 3 phần (PDF):** [docs/G5-report.pdf](docs/G5-report.pdf) · Nguồn LaTeX: [reports/HCMUT_Report_Template__1_/report.tex](reports/HCMUT_Report_Template__1_/report.tex)
 
-Each page links to a static, readable notebook view and its original `.ipynb` source. The optional notebook explores UCI NO₂ readings and uses rolling validation to compare ARIMA, weekly SARIMA, calendar SARIMAX, a SARIMA–linear trend ensemble, and recursive XGBoost against three simple baselines.
+---
 
-## Run or update the notebooks
+## Tổng quan 3 bài thực nghiệm
 
-Open a notebook from `notebooks/` in Jupyter or Google Colab and run its cells from top to bottom. Save the executed notebook back into the repository. The GitHub Pages workflow regenerates the rendered views on every push to `main` using:
+| Phần | Dạng dữ liệu | Bộ dữ liệu | Mô hình được chọn (Validation) | Kết quả chính | Notebook & Trang dự án |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Phần 1** | Dữ liệu bảng (Tabular) | UCI In-Vehicle Coupon Recommendation (`12.610` mẫu sạch) | **SVM nhân RBF** | Val Macro-F1 `0,7226` · Test Acc `0,7276` · Test Macro-F1 `0,7178` | [tabular.ipynb](notebooks/tabular.ipynb) · [Trang dự án](https://nguyenvanhau896.github.io/data-analysis-and-visualization/assignments/tabular/) |
+| **Phần 2** | Dữ liệu văn bản (Text) | UIT-VSFC phản hồi sinh viên tiếng Việt (`16.175` mẫu) | **TF-IDF `char_wb` (3–5) + LinearSVC cân bằng** | Val Macro-F1 `0,7669` · Test Acc `0,8812` · Test Macro-F1 `0,7504` | [text.ipynb](notebooks/text.ipynb) · [Trang dự án](https://nguyenvanhau896.github.io/data-analysis-and-visualization/assignments/text/) |
+| **Phần 3** | Chuỗi thời gian (Time Series) | UCI Air Quality (`9.357` mốc giờ, `357` ngày hợp lệ) | **SARIMA+Tuyến tính (14d)** & **ETS mùa vụ giảm dần (30d)** | Val 14d MAE `20,86` · Val 30d MAE `25,34` · Cuối kỳ Fourier Ridge `17,11` µg/m³ | [optional.ipynb](notebooks/optional.ipynb) · [Trang dự án](https://nguyenvanhau896.github.io/data-analysis-and-visualization/assignments/optional/) |
 
-```bash
-node scripts/render-notebooks.mjs
+---
+
+## Cấu trúc thư mục
+
+```text
+.
+├── .github/workflows/pages.yml          # Tự động kết xuất notebook & triển khai GitHub Pages
+├── docs/                                # Nguồn trang web GitHub Pages
+│   ├── index.html                       # Trang chủ portfolio (kèm khung xem báo cáo PDF)
+│   ├── G5-report.pdf                    # Báo cáo tổng hợp đầy đủ 3 phần (bản PDF)
+│   ├── assets/css/styles.css            # Giao diện hiện đại, tương thích di động
+│   └── assignments/                     # Trang chi tiết + notebook HTML + PDF từng bài
+│       ├── tabular/
+│       ├── text/
+│       └── optional/
+├── notebooks/                           # 3 Jupyter notebook đã thực thi và lưu đầu ra
+│   ├── tabular.ipynb
+│   ├── text.ipynb
+│   └── optional.ipynb
+├── reports/
+│   └── HCMUT_Report_Template__1_/       # Mã nguồn LaTeX chuẩn mẫu HCMUT (report.tex + graphics/)
+└── scripts/
+    ├── execute_notebooks.py             # Chạy lại notebook từ dòng lệnh
+    └── render-notebooks.mjs             # Kết xuất .ipynb sang HTML có mục lục & phóng to đồ thị
 ```
 
-`text.ipynb` and `optional.ipynb` include short descriptions for each code block and concise insights after analysis results. The dependency installation cell in `text.ipynb` is optional and commented out to preserve a working environment.
+---
 
-To execute both notebooks in fresh kernels and save their outputs from the command line, use a Python environment with `jupyter_client`, `ipykernel`, pandas, NumPy, Matplotlib, scikit-learn, statsmodels, XGBoost, and Jinja2 installed:
+## Tái lập thực nghiệm & Xem trang web cục bộ
+
+### 1. Chạy lại các notebook
+Mở từng tệp trong `notebooks/` bằng Jupyter hoặc Google Colab với môi trường Python đã cài đặt `pandas`, `numpy`, `matplotlib`, `scikit-learn`, `xgboost`, `statsmodels`, `jupyter_client`, `ipykernel`, `jinja2`, sau đó chạy tuần tự từ trên xuống dưới (hoặc dùng script):
 
 ```bash
 python scripts/execute_notebooks.py text optional
 ```
 
-The air-quality notebook normally downloads the original UCI ZIP over HTTPS. For offline use or a source certificate failure, place the original archive at `.data/AirQualityUCI.zip` relative to the working directory. The command above uses the repository root as its working directory. Local datasets are ignored by Git.
+> Phần 3 tự động tải tệp nén từ UCI qua HTTPS; khi chạy ngoại tuyến có thể đặt tệp nén gốc tại `.data/AirQualityUCI.zip`.
 
-To preview the site locally:
+### 2. Kết xuất lại trang notebook HTML & xem trước cục bộ
 
 ```bash
+node scripts/render-notebooks.mjs
 python -m http.server 8000 --directory docs
 ```
 
-Then open `http://localhost:8000`.
+Sau đó truy cập `http://localhost:8000` trên trình duyệt.
 
-## Publish with GitHub Pages
-
-The included Actions workflow deploys the `docs/` directory. In repository settings, choose **GitHub Actions** under **Pages → Build and deployment**, then push changes to `main`.
-
-The current repository has no separate PDF reports or presentation video links. Project pages say so explicitly and use the rendered notebooks as walkthroughs instead of linking to empty placeholders.
+### 3. Triển khai GitHub Pages
+Workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) tự động chạy `node scripts/render-notebooks.mjs` và triển khai thư mục `docs/` lên GitHub Pages mỗi khi có commit đẩy lên nhánh `main`. Trong phần **Settings → Pages → Build and deployment**, chọn nguồn **GitHub Actions**.

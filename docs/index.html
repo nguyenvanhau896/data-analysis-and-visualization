@@ -1,8 +1,236 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="G5 data analysis and visualization project outputs."><title>G5 | Data Analysis &amp; Visualization</title><link rel="stylesheet" href="assets/css/styles.css"></head>
-<body><header class="site-header"><div class="container nav"><a class="brand" href="./">G5</a><nav class="nav-links" aria-label="Main navigation"><a href="#course">Course</a><a href="#team">Team</a><a href="#assignments">Projects</a><a href="https://github.com/nguyenvanhau896/data-analysis-and-visualization">Repository</a></nav></div></header>
-<main><section class="hero"><div class="container"><span class="eyebrow">Semester 261 | 2026-2027</span><h1>Data Analysis &amp; Visualization Project Outputs</h1><p>G5's GitHub Pages showcase for notebooks, visualizations, model results, and project documentation.</p><div class="actions"><a class="button" href="#assignments">View projects</a><a class="button secondary" href="G5-report.pdf">Báo cáo tổng hợp (PDF)</a><a class="button secondary" href="https://github.com/nguyenvanhau896/data-analysis-and-visualization">Open repository</a></div></div></section>
-<section class="section" id="course"><div class="container"><h2 class="section-title">Course information</h2><div class="card"><ul class="meta-list"><li><strong>University:</strong> Ho Chi Minh City University of Technology</li><li><strong>Course:</strong> Programming Foundations for Data Analysis and Visualization</li><li><strong>Lecturer:</strong> Dr. Le Thanh Sach</li></ul></div></div></section>
-<section class="section" id="team"><div class="container"><h2 class="section-title">Team</h2><div class="grid three"><article class="card"><h3>Nguyen Van Hau</h3><p><strong>Student ID:</strong> 2570750</p></article><article class="card"><h3>Nguyen Minh Loc</h3><p><strong>Student ID:</strong> 2570756</p></article></div></div></section>
-<section class="section" id="assignments"><div class="container"><h2 class="section-title">Project notebooks</h2><div class="notice">Each project page includes its readable notebook, source file, dataset details, and analysis summary. Run a notebook to reproduce its charts and metrics.</div><div class="grid three" style="margin-top:18px"><article class="card assignment-card"><span class="tag">Tabular data</span><h3>Coupon Recommendation</h3><p>EDA, preprocessing, model comparison, and evaluation for in-vehicle coupons.</p><a href="assignments/tabular/">Open project &rarr;</a></article><article class="card assignment-card"><span class="tag">Text data</span><h3>Vietnamese Sentiment</h3><p>TF-IDF classification and error analysis for student feedback.</p><a href="assignments/text/">Open project &rarr;</a></article><article class="card assignment-card"><span class="tag">Time series</span><h3>Urban Air Quality</h3><p>Real sensor data, missing-value analysis, and daily NO₂ forecast baselines.</p><a href="assignments/optional/">Open project &rarr;</a></article></div></div></section></main>
-<footer><div class="container">&copy; <span data-year></span> G5 | GitHub Pages course project.</div></footer><script src="assets/js/main.js"></script></body></html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Nhóm G5 — Portfolio phân tích, trực quan hóa và mô hình hóa dữ liệu (Tabular, Text, Time Series) kèm notebook chi tiết và báo cáo tổng hợp PDF." />
+  <title>Nhóm G5 | Phân tích &amp; Trực quan hóa Dữ liệu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="./">
+        <span class="brand-badge">G5</span>
+        <span>Data Analysis &amp; Visualization</span>
+      </a>
+      <nav class="nav-links" aria-label="Điều hướng chính">
+        <a href="#overview">Tổng quan</a>
+        <a href="#assignments">3 Bài thực nghiệm</a>
+        <a href="#report">Báo cáo PDF</a>
+        <a href="#course">Thông tin môn học</a>
+        <a class="nav-cta" href="https://github.com/nguyenvanhau896/data-analysis-and-visualization" target="_blank" rel="noreferrer">GitHub &nearr;</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero hero-featured">
+      <div class="container">
+        <span class="eyebrow">Học kỳ 261 &middot; Năm học 2026&ndash;2027 &middot; HCMUT</span>
+        <h1>Phân tích, trực quan hóa &amp; mô hình hóa trên 3 dạng dữ liệu</h1>
+        <p>Trang tổng hợp sản phẩm bài tập lớn của Nhóm G5 cho học phần <em>Nền tảng lập trình cho phân tích và trực quan dữ liệu</em> — trình bày đầy đủ notebook đã thực thi, bảng biểu kết quả, phân tích lỗi và báo cáo tổng hợp bản PDF.</p>
+        <div class="actions">
+          <a class="button" href="#assignments">Khám phá 3 bài thực nghiệm</a>
+          <a class="button teal" href="G5-report.pdf" target="_blank" rel="noreferrer">Xem báo cáo tổng hợp (PDF)</a>
+          <a class="button secondary" href="https://github.com/nguyenvanhau896/data-analysis-and-visualization" target="_blank" rel="noreferrer">Mở kho mã nguồn</a>
+        </div>
+
+        <div class="project-stats" aria-label="Thông số tổng quan">
+          <div>
+            <strong>3 dạng dữ liệu</strong>
+            <span>Tabular &middot; Text &middot; Time Series</span>
+          </div>
+          <div>
+            <strong>28.785+ mẫu</strong>
+            <span>Cùng 9.357 mốc giờ quan trắc</span>
+          </div>
+          <div>
+            <strong>25+ cấu hình</strong>
+            <span>So sánh có baseline &amp; validation</span>
+          </div>
+          <div>
+            <strong>22 biểu đồ</strong>
+            <span>Trích trực tiếp từ notebook thực thi</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="assignments">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="card-kicker">Ba nghiên cứu thực nghiệm</span>
+            <h2 class="section-title">Chi tiết từng dạng dữ liệu &amp; notebook kết quả</h2>
+            <p class="section-subtitle">Mỗi trang dự án bao gồm tóm tắt phương pháp, bảng kết quả chính, notebook hiển thị trực tuyến đầy đủ biểu đồ và tệp báo cáo PDF.</p>
+          </div>
+        </div>
+
+        <div class="grid three">
+          <article class="card card-interactive assignment-card">
+            <span class="tag">Phần 1 &middot; Dữ liệu bảng</span>
+            <h3>Dự đoán chấp nhận Coupon</h3>
+            <p>Phân tích khám phá, tiền xử lý chống rò rỉ dữ liệu và so sánh 8 mô hình phân loại nhị phân trên bộ <strong>UCI In-Vehicle Coupon Recommendation</strong> (12.610 mẫu sạch).</p>
+            <div class="metric-pill-row">
+              <span class="metric-pill">Chọn: <strong>SVM RBF</strong></span>
+              <span class="metric-pill">Test Acc: <strong>72,76%</strong></span>
+              <span class="metric-pill">Macro-F1: <strong>0,7178</strong></span>
+            </div>
+            <div class="card-links">
+              <a href="assignments/tabular/tabular-notebook.html">Xem notebook chi tiết &rarr;</a>
+              <a class="muted-link" href="assignments/tabular/">Trang dự án</a>
+            </div>
+          </article>
+
+          <article class="card card-interactive assignment-card">
+            <span class="tag teal">Phần 2 &middot; Dữ liệu văn bản</span>
+            <h3>Phân loại cảm xúc tiếng Việt</h3>
+            <p>Chuẩn hóa tiếng Việt bảo toàn dấu, so sánh TF-IDF từ/ký tự và phân tích lỗi theo độ dài trên ngữ liệu <strong>UIT-VSFC</strong> (16.175 phản hồi, lớp trung tính chỉ 4,32%).</p>
+            <div class="metric-pill-row">
+              <span class="metric-pill">Chọn: <strong>LinearSVC ký tự</strong></span>
+              <span class="metric-pill">Test Acc: <strong>88,12%</strong></span>
+              <span class="metric-pill">Macro-F1: <strong>0,7504</strong></span>
+            </div>
+            <div class="card-links">
+              <a href="assignments/text/text-notebook.html">Xem notebook chi tiết &rarr;</a>
+              <a class="muted-link" href="assignments/text/">Trang dự án</a>
+            </div>
+          </article>
+
+          <article class="card card-interactive assignment-card">
+            <span class="tag amber">Phần 3 &middot; Chuỗi thời gian</span>
+            <h3>Dự báo nồng độ NO&#8322; đô thị</h3>
+            <p>Xử lý giá trị thiếu thực địa (-200 &rarr; NaN), phân tích chu kỳ và kiểm định cuốn chiếu 14 ngày &amp; 30 ngày trên <strong>UCI Air Quality</strong> (357 ngày quan sát).</p>
+            <div class="metric-pill-row">
+              <span class="metric-pill">Val 14d: <strong>20,86</strong></span>
+              <span class="metric-pill">Val 30d: <strong>25,34</strong></span>
+              <span class="metric-pill">Cuối kỳ: <strong>17,11 &mu;g/m&sup3;</strong></span>
+            </div>
+            <div class="card-links">
+              <a href="assignments/optional/optional-notebook.html">Xem notebook chi tiết &rarr;</a>
+              <a class="muted-link" href="assignments/optional/">Trang dự án</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="overview">
+      <div class="container">
+        <div class="card">
+          <span class="card-kicker">Bảng đối chiếu nhanh</span>
+          <h2 class="section-title">Tổng hợp kết quả định lượng cả ba phần</h2>
+          <p class="section-subtitle">Mọi số liệu được trích trực tiếp từ các ô đầu ra đã lưu trong <code>notebooks/tabular.ipynb</code>, <code>notebooks/text.ipynb</code> và <code>notebooks/optional.ipynb</code>.</p>
+          <div class="table-wrap">
+            <table class="results-table">
+              <thead>
+                <tr>
+                  <th>Phần nghiên cứu</th>
+                  <th>Bộ dữ liệu</th>
+                  <th>Mô hình chọn theo Validation</th>
+                  <th>Chỉ số chính</th>
+                  <th>Tài nguyên</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Phần 1 &middot; Tabular</td>
+                  <td>UCI Coupon (12.610 mẫu)</td>
+                  <td>SVM nhân RBF</td>
+                  <td>Test Acc 0,7276 &middot; Macro-F1 0,7178</td>
+                  <td><a href="assignments/tabular/tabular-notebook.html">Notebook</a> &middot; <a href="assignments/tabular/report.pdf">PDF</a></td>
+                </tr>
+                <tr>
+                  <td>Phần 2 &middot; Text</td>
+                  <td>UIT-VSFC (16.175 phản hồi)</td>
+                  <td>TF-IDF char_wb (3&ndash;5) + LinearSVC</td>
+                  <td>Test Acc 0,8812 &middot; Macro-F1 0,7504</td>
+                  <td><a href="assignments/text/text-notebook.html">Notebook</a> &middot; <a href="assignments/text/report.pdf">PDF</a></td>
+                </tr>
+                <tr>
+                  <td>Phần 3 &middot; Time Series</td>
+                  <td>UCI Air Quality (357 ngày)</td>
+                  <td>SARIMA+Tuyến tính (14d) &middot; ETS (30d)</td>
+                  <td>Val MAE 20,86 / 25,34 &middot; Fourier Ridge 17,11</td>
+                  <td><a href="assignments/optional/optional-notebook.html">Notebook</a> &middot; <a href="assignments/optional/report.pdf">PDF</a></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="result-note">Ghi chú: Sai số chuỗi thời gian tính theo đơn vị &mu;g/m&sup3;. Các mô hình đều được lựa chọn trên tập validation trước khi đối chiếu kết quả cuối.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="report">
+      <div class="container">
+        <div class="card">
+          <div class="results-panel" style="padding:0;background:none;border:0;box-shadow:none">
+            <div>
+              <span class="card-kicker">Báo cáo tổng hợp chính thức</span>
+              <h2 class="section-title" style="margin-bottom:6px">Báo cáo bài tập lớn đầy đủ 3 phần (PDF)</h2>
+              <p>Trình bày theo mẫu báo cáo chuẩn HCMUT, bao gồm Mục lục, Danh mục hình ảnh/bảng biểu, toàn bộ quy trình 3 bài thực nghiệm, phân tích lỗi và Tài liệu tham khảo trích dẫn chuẩn học thuật.</p>
+            </div>
+            <div class="actions" style="margin-top:0">
+              <a class="button" href="G5-report.pdf" target="_blank" rel="noreferrer">Mở toàn màn hình (PDF)</a>
+              <a class="button secondary" href="G5-report.pdf" download="G5-report.pdf">Tải xuống PDF</a>
+            </div>
+          </div>
+
+          <div class="pdf-frame-wrap">
+            <iframe class="pdf-frame" src="G5-report.pdf" title="Báo cáo tổng hợp Nhóm G5 (PDF)"></iframe>
+          </div>
+          <p class="result-note">Nếu trình duyệt không hiển thị khung PDF trực tiếp, vui lòng bấm <a href="G5-report.pdf" target="_blank" rel="noreferrer">Mở toàn màn hình (PDF)</a> hoặc <a href="G5-report.pdf" download>Tải xuống bản PDF</a>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="course">
+      <div class="container grid two">
+        <article class="card">
+          <span class="card-kicker">Thông tin học phần</span>
+          <h2>Môn học &amp; Giảng viên hướng dẫn</h2>
+          <ul class="meta-list">
+            <li><strong>Trường:</strong> Đại học Bách khoa &ndash; ĐHQG TP.HCM (HCMUT)</li>
+            <li><strong>Khoa:</strong> Khoa học và Kỹ thuật Máy tính</li>
+            <li><strong>Học phần:</strong> Nền tảng lập trình cho phân tích và trực quan dữ liệu</li>
+            <li><strong>Giảng viên:</strong> TS. Lê Thành Sách</li>
+            <li><strong>Học kỳ:</strong> Học kỳ 261, năm học 2026&ndash;2027</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <span class="card-kicker">Thành viên thực hiện</span>
+          <h2>Nhóm G5</h2>
+          <div class="grid two" style="margin-top:12px">
+            <div style="padding:14px 16px;border-radius:12px;background:var(--surface-alt);border:1px solid var(--border)">
+              <h3 style="margin-bottom:4px;font-size:1.05rem">Nguyễn Văn Hậu</h3>
+              <p style="margin:0;color:var(--muted);font-size:.9rem">MSSV: <strong>2570750</strong></p>
+            </div>
+            <div style="padding:14px 16px;border-radius:12px;background:var(--surface-alt);border:1px solid var(--border)">
+              <h3 style="margin-bottom:4px;font-size:1.05rem">Nguyễn Minh Lộc</h3>
+              <p style="margin:0;color:var(--muted);font-size:.9rem">MSSV: <strong>2570756</strong></p>
+            </div>
+          </div>
+          <p class="result-note" style="margin-top:16px">Trang web được tự động biên dịch notebook và triển khai lên GitHub Pages thông qua GitHub Actions trên nhánh <code>main</code>.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <span>&copy; <span data-year></span> Nhóm G5 &middot; HCMUT &middot; Nền tảng lập trình cho phân tích và trực quan dữ liệu.</span>
+      <span>
+        <a href="G5-report.pdf" target="_blank" rel="noreferrer">Báo cáo PDF</a> &middot;
+        <a href="https://github.com/nguyenvanhau896/data-analysis-and-visualization" target="_blank" rel="noreferrer">GitHub Repository</a>
+      </span>
+    </div>
+  </footer>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>
