@@ -13,7 +13,7 @@ Kho lưu trữ và trang trình bày trực tuyến (GitHub Pages) bài tập l�
 - **Trang web trực tuyến (GitHub Pages):** https://nguyenvanhau896.github.io/data-analysis-and-visualization/
 - **Slide thuyết trình hoàn chỉnh (38 slides, PPTX):** [docs/G5-presentation-slides.pptx](docs/G5-presentation-slides.pptx)
 - **Video báo cáo:**
-  - Phần 1 (Tabular): *Chưa khả dụng*
+  - Phần 1 (Tabular — UCI Coupon): https://www.youtube.com/watch?v=uQPP1CKQbT8
   - Phần 2 (Text — UIT-VSFC): https://youtu.be/00numhmWSho
   - Phần 3 (Time Series — UCI Air Quality): https://youtu.be/wJYdEF_mSes
 - **Báo cáo tổng hợp đầy đủ 3 phần (PDF):** [docs/G5-report.pdf](docs/G5-report.pdf) · Nguồn LaTeX: [reports/HCMUT_Report_Template__1_/report.tex](reports/HCMUT_Report_Template__1_/report.tex)
@@ -24,7 +24,7 @@ Kho lưu trữ và trang trình bày trực tuyến (GitHub Pages) bài tập l�
 
 | Phần | Dạng dữ liệu | Bộ dữ liệu | Mô hình được chọn (Validation) | Kết quả chính | Notebook & Trang dự án |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Phần 1** | Dữ liệu bảng (Tabular) | UCI In-Vehicle Coupon Recommendation (`12.610` mẫu sạch) | **SVM nhân RBF** | Val Macro-F1 `0,7226` · Test Acc `0,7276` · Test Macro-F1 `0,7178` | [tabular.ipynb](notebooks/tabular.ipynb) · [Trang dự án](https://nguyenvanhau896.github.io/data-analysis-and-visualization/assignments/tabular/) |
+| **Phần 1** | Dữ liệu bảng (Tabular) | UCI In-Vehicle Coupon Recommendation (`12.610` mẫu sạch) | **SVM nhân RBF** | Val Macro-F1 `0,7226` · Test Acc `0,7276` · Test Macro-F1 `0,7178` | [tabular.ipynb](notebooks/tabular.ipynb) · [Video](https://www.youtube.com/watch?v=uQPP1CKQbT8) · [Trang dự án](https://nguyenvanhau896.github.io/data-analysis-and-visualization/assignments/tabular/) |
 | **Phần 2** | Dữ liệu văn bản (Text) | UIT-VSFC phản hồi sinh viên tiếng Việt (`16.175` mẫu) | **TF-IDF `char_wb` (3–5) + LinearSVC cân bằng** | Val Macro-F1 `0,7669` · Test Acc `0,8812` · Test Macro-F1 `0,7504` | [text.ipynb](notebooks/text.ipynb) · [Trang dự án](https://nguyenvanhau896.github.io/data-analysis-and-visualization/assignments/text/) |
 | **Phần 3** | Chuỗi thời gian (Time Series) | UCI Air Quality (`9.357` mốc giờ, `357` ngày hợp lệ) | **SARIMA (Weekly)** (`6` folds × `30` ngày) | Val MAE `26,09` · Test MAE `23,14` (95% PI: `30/30` ngày) · Ridge `17,18` µg/m³ | [optional.ipynb](notebooks/optional.ipynb) · [Video](https://youtu.be/wJYdEF_mSes) · [Trang dự án](https://nguyenvanhau896.github.io/data-analysis-and-visualization/assignments/optional/) |
 
