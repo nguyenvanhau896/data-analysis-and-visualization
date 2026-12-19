@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="Nhóm G5 — Portfolio phân tích, trực quan hóa và mô hình hóa dữ liệu (Tabular, Text, Time Series) kèm notebook chi tiết và báo cáo tổng hợp PDF." />
+  <meta name="description" content="Nhóm G5 — Portfolio phân tích, trực quan hóa và mô hình hóa dữ liệu (Tabular, Text, Time Series) kèm notebook chi tiết, video thuyết trình, slide PowerPoint và báo cáo tổng hợp PDF." />
   <title>Nhóm G5 | Phân tích &amp; Trực quan hóa Dữ liệu</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -18,10 +18,11 @@
         <span>Data Analysis &amp; Visualization</span>
       </a>
       <nav class="nav-links" aria-label="Điều hướng chính">
-        <a href="#overview">Tổng quan</a>
         <a href="#assignments">3 Bài thực nghiệm</a>
+        <a href="#videos">Video &amp; Slide</a>
+        <a href="#overview">Tổng quan</a>
         <a href="#report">Báo cáo PDF</a>
-        <a href="#course">Thông tin môn học</a>
+        <a href="#course">Thông tin</a>
         <a class="nav-cta" href="https://github.com/nguyenvanhau896/data-analysis-and-visualization" target="_blank" rel="noreferrer">GitHub &nearr;</a>
       </nav>
     </div>
@@ -32,11 +33,12 @@
       <div class="container">
         <span class="eyebrow">Học kỳ 261 &middot; Năm học 2026&ndash;2027 &middot; HCMUT</span>
         <h1>Phân tích, trực quan hóa &amp; mô hình hóa trên 3 dạng dữ liệu</h1>
-        <p>Trang tổng hợp sản phẩm bài tập lớn của Nhóm G5 cho học phần <em>Nền tảng lập trình cho phân tích và trực quan dữ liệu</em> — trình bày đầy đủ notebook đã thực thi, bảng biểu kết quả, phân tích lỗi và báo cáo tổng hợp bản PDF.</p>
+        <p>Trang tổng hợp sản phẩm bài tập lớn của Nhóm G5 cho học phần <em>Nền tảng lập trình cho phân tích và trực quan dữ liệu</em> — trình bày đầy đủ notebook đã thực thi, video báo cáo, slide thuyết trình và báo cáo tổng hợp PDF.</p>
         <div class="actions">
-          <a class="button" href="#assignments">Khám phá 3 bài thực nghiệm</a>
-          <a class="button teal" href="G5-report.pdf" target="_blank" rel="noreferrer">Xem báo cáo tổng hợp (PDF)</a>
-          <a class="button secondary" href="https://github.com/nguyenvanhau896/data-analysis-and-visualization" target="_blank" rel="noreferrer">Mở kho mã nguồn</a>
+          <a class="button" href="#videos">Xem Video &amp; Slide báo cáo</a>
+          <a class="button amber" href="G5-presentation-slides.pptx" download="G5-presentation-slides.pptx">Tải Slide thuyết trình (.pptx)</a>
+          <a class="button teal" href="G5-report.pdf" target="_blank" rel="noreferrer">Báo cáo tổng hợp (PDF)</a>
+          <a class="button secondary" href="https://github.com/nguyenvanhau896/data-analysis-and-visualization" target="_blank" rel="noreferrer">Kho mã nguồn &nearr;</a>
         </div>
 
         <div class="project-stats" aria-label="Thông số tổng quan">
@@ -49,12 +51,12 @@
             <span>Cùng 9.357 mốc giờ quan trắc</span>
           </div>
           <div>
-            <strong>25+ cấu hình</strong>
+            <strong>20 mô hình</strong>
             <span>So sánh có baseline &amp; validation</span>
           </div>
           <div>
-            <strong>22 biểu đồ</strong>
-            <span>Trích trực tiếp từ notebook thực thi</span>
+            <strong>38 slide + 2 video</strong>
+            <span>Đầy đủ PPTX &amp; video YouTube</span>
           </div>
         </div>
       </div>
@@ -66,55 +68,142 @@
           <div>
             <span class="card-kicker">Ba nghiên cứu thực nghiệm</span>
             <h2 class="section-title">Chi tiết từng dạng dữ liệu &amp; notebook kết quả</h2>
-            <p class="section-subtitle">Mỗi trang dự án bao gồm tóm tắt phương pháp, bảng kết quả chính, notebook hiển thị trực tuyến đầy đủ biểu đồ và tệp báo cáo PDF.</p>
+            <p class="section-subtitle">Mỗi trang dự án bao gồm tóm tắt phương pháp, bảng kết quả chính, notebook hiển thị trực tuyến đầy đủ biểu đồ và liên kết video thuyết trình.</p>
           </div>
         </div>
 
         <div class="grid three">
           <article class="card card-interactive assignment-card">
-            <span class="tag">Phần 1 &middot; Dữ liệu bảng</span>
+            <span class="tag">Phần 1 &middot; Tabular Data</span>
             <h3>Dự đoán chấp nhận Coupon</h3>
-            <p>Phân tích khám phá, tiền xử lý chống rò rỉ dữ liệu và so sánh 8 mô hình phân loại nhị phân trên bộ <strong>UCI In-Vehicle Coupon Recommendation</strong> (12.610 mẫu sạch).</p>
+            <p>Phân tích khám phá, tiền xử lý chống data leakage và so sánh 8 mô hình phân loại nhị phân trên bộ <strong>UCI In-Vehicle Coupon Recommendation</strong> (12.610 mẫu sạch).</p>
             <div class="metric-pill-row">
-              <span class="metric-pill">Chọn: <strong>SVM RBF</strong></span>
+              <span class="metric-pill">Chọn: <strong>SVM (RBF)</strong></span>
               <span class="metric-pill">Test Acc: <strong>72,76%</strong></span>
               <span class="metric-pill">Macro-F1: <strong>0,7178</strong></span>
             </div>
             <div class="card-links">
-              <a href="assignments/tabular/tabular-notebook.html">Xem notebook chi tiết &rarr;</a>
+              <a href="assignments/tabular/tabular-notebook.html">Xem notebook &rarr;</a>
               <a class="muted-link" href="assignments/tabular/">Trang dự án</a>
             </div>
           </article>
 
           <article class="card card-interactive assignment-card">
-            <span class="tag teal">Phần 2 &middot; Dữ liệu văn bản</span>
+            <span class="tag teal">Phần 2 &middot; Text Data</span>
             <h3>Phân loại cảm xúc tiếng Việt</h3>
-            <p>Chuẩn hóa tiếng Việt bảo toàn dấu, so sánh TF-IDF từ/ký tự và phân tích lỗi theo độ dài trên ngữ liệu <strong>UIT-VSFC</strong> (16.175 phản hồi, lớp trung tính chỉ 4,32%).</p>
+            <p>Chuẩn hóa Unicode NFC giữ dấu thanh, so sánh Word/Char TF-IDF và phân tích lỗi theo độ dài trên ngữ liệu <strong>UIT-VSFC</strong> (16.175 phản hồi, lớp Trung tính chỉ 4,32%).</p>
             <div class="metric-pill-row">
-              <span class="metric-pill">Chọn: <strong>LinearSVC ký tự</strong></span>
+              <span class="metric-pill">Chọn: <strong>Char LinearSVC</strong></span>
               <span class="metric-pill">Test Acc: <strong>88,12%</strong></span>
               <span class="metric-pill">Macro-F1: <strong>0,7504</strong></span>
             </div>
             <div class="card-links">
-              <a href="assignments/text/text-notebook.html">Xem notebook chi tiết &rarr;</a>
+              <a href="assignments/text/text-notebook.html">Xem notebook &rarr;</a>
+              <a class="muted-link" href="https://youtu.be/00numhmWSho" target="_blank" rel="noreferrer">Video YouTube &nearr;</a>
               <a class="muted-link" href="assignments/text/">Trang dự án</a>
             </div>
           </article>
 
           <article class="card card-interactive assignment-card">
-            <span class="tag amber">Phần 3 &middot; Chuỗi thời gian</span>
+            <span class="tag amber">Phần 3 &middot; Time Series Data</span>
             <h3>Dự báo nồng độ NO&#8322; đô thị</h3>
-            <p>Xử lý giá trị thiếu thực địa (-200 &rarr; NaN), phân tích chu kỳ và kiểm định cuốn chiếu 14 ngày &amp; 30 ngày trên <strong>UCI Air Quality</strong> (357 ngày quan sát).</p>
+            <p>Làm sạch mã lỗi -200 &rarr; NaN, khám phá chu kỳ 7 ngày và đánh giá 7 mô hình bằng <strong>Rolling-Origin Validation (6 mốc &times; 30 ngày)</strong> trên <strong>UCI Air Quality</strong> (357 ngày).</p>
             <div class="metric-pill-row">
-              <span class="metric-pill">Val 14d: <strong>20,86</strong></span>
-              <span class="metric-pill">Val 30d: <strong>25,34</strong></span>
-              <span class="metric-pill">Cuối kỳ: <strong>17,11 &mu;g/m&sup3;</strong></span>
+              <span class="metric-pill">Chọn: <strong>SARIMA (Weekly)</strong></span>
+              <span class="metric-pill">Val MAE: <strong>26,09</strong></span>
+              <span class="metric-pill">Test MAE: <strong>23,14 &mu;g/m&sup3;</strong></span>
             </div>
             <div class="card-links">
-              <a href="assignments/optional/optional-notebook.html">Xem notebook chi tiết &rarr;</a>
+              <a href="assignments/optional/optional-notebook.html">Xem notebook &rarr;</a>
+              <a class="muted-link" href="https://youtu.be/wJYdEF_mSes" target="_blank" rel="noreferrer">Video YouTube &nearr;</a>
               <a class="muted-link" href="assignments/optional/">Trang dự án</a>
             </div>
           </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="videos">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="card-kicker">Video báo cáo &amp; Slide thuyết trình</span>
+            <h2 class="section-title">Video trình bày theo chủ đề &amp; Bộ Slide PowerPoint</h2>
+            <p class="section-subtitle">Xem trực tiếp video báo cáo YouTube cho Phần 2 (Text) và Phần 3 (Time Series), cùng trọn bộ 38 slide thuyết trình chuẩn HCMUT.</p>
+          </div>
+        </div>
+
+        <div class="grid three">
+          <article class="card video-card">
+            <div class="video-card-head">
+              <span class="tag">Phần 1 &middot; Tabular</span>
+              <span class="status-pill unavailable">Chưa khả dụng</span>
+            </div>
+            <h3>Báo cáo Tabular Data (Coupon)</h3>
+            <div class="video-placeholder" aria-label="Video báo cáo phần Tabular chưa khả dụng">
+              <span class="video-placeholder-icon" aria-hidden="true">&#128249;</span>
+              <strong>Video chưa khả dụng</strong>
+              <span>Hiện chưa có video báo cáo cho tập dữ liệu Tabular. Vui lòng xem chi tiết trong Slide, Notebook hoặc PDF.</span>
+            </div>
+            <div class="card-links">
+              <span class="muted-badge">Unavailable</span>
+              <a href="assignments/tabular/tabular-notebook.html">Xem Notebook &rarr;</a>
+            </div>
+          </article>
+
+          <article class="card card-interactive video-card">
+            <div class="video-card-head">
+              <span class="tag teal">Phần 2 &middot; Text</span>
+              <span class="status-pill available">Video YouTube</span>
+            </div>
+            <h3>Báo cáo Text Data (UIT-VSFC)</h3>
+            <div class="video-frame-wrap">
+              <iframe
+                src="https://www.youtube-nocookie.com/embed/00numhmWSho"
+                title="Video báo cáo Phần 2 — Text Data (UIT-VSFC)"
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowfullscreen>
+              </iframe>
+            </div>
+            <div class="card-links">
+              <a href="https://youtu.be/00numhmWSho" target="_blank" rel="noreferrer">Mở trên YouTube &nearr;</a>
+              <a class="muted-link" href="assignments/text/">Trang dự án</a>
+            </div>
+          </article>
+
+          <article class="card card-interactive video-card">
+            <div class="video-card-head">
+              <span class="tag amber">Phần 3 &middot; Time Series</span>
+              <span class="status-pill available">Video YouTube</span>
+            </div>
+            <h3>Báo cáo Time Series (UCI Air Quality)</h3>
+            <div class="video-frame-wrap">
+              <iframe
+                src="https://www.youtube-nocookie.com/embed/wJYdEF_mSes"
+                title="Video báo cáo Phần 3 — Time Series (UCI Air Quality)"
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowfullscreen>
+              </iframe>
+            </div>
+            <div class="card-links">
+              <a href="https://youtu.be/wJYdEF_mSes" target="_blank" rel="noreferrer">Mở trên YouTube &nearr;</a>
+              <a class="muted-link" href="assignments/optional/">Trang dự án</a>
+            </div>
+          </article>
+        </div>
+
+        <div class="slides-banner" id="slides">
+          <div>
+            <span class="card-kicker">Slide thuyết trình đính kèm</span>
+            <h3>Báo cáo BTL Nhóm G5 &mdash; Tabular, Text và Time Series (38 slides)</h3>
+            <p>Trình bày trọn vẹn quy trình 5 bước, 20 biểu đồ chuẩn hóa, kết quả Validation &amp; Test của cả 3 chủ đề, kết luận tổng hợp và danh mục 12 tài liệu tham khảo học thuật (kèm đầy đủ Speaker Notes).</p>
+          </div>
+          <div class="actions" style="margin-top:0">
+            <a class="button amber" href="https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fnguyenvanhau896.github.io%2Fdata-analysis-and-visualization%2FG5-presentation-slides.pptx" target="_blank" rel="noreferrer">Xem Slide trực tuyến &nearr;</a>
+            <a class="button secondary" href="G5-presentation-slides.pptx" download="G5-presentation-slides.pptx">Tải xuống (.pptx)</a>
+          </div>
         </div>
       </div>
     </section>
@@ -140,28 +229,28 @@
                 <tr>
                   <td>Phần 1 &middot; Tabular</td>
                   <td>UCI Coupon (12.610 mẫu)</td>
-                  <td>SVM nhân RBF</td>
+                  <td>SVM (RBF kernel)</td>
                   <td>Test Acc 0,7276 &middot; Macro-F1 0,7178</td>
-                  <td><a href="assignments/tabular/tabular-notebook.html">Notebook</a> &middot; <a href="assignments/tabular/report.pdf">PDF</a></td>
+                  <td><a href="assignments/tabular/tabular-notebook.html">Notebook</a> &middot; <a href="assignments/tabular/report.pdf">PDF</a> &middot; <span class="muted-badge">Video: N/A</span></td>
                 </tr>
                 <tr>
                   <td>Phần 2 &middot; Text</td>
                   <td>UIT-VSFC (16.175 phản hồi)</td>
-                  <td>TF-IDF char_wb (3&ndash;5) + LinearSVC</td>
+                  <td>Char TF-IDF (3&ndash;5) + LinearSVC (balanced)</td>
                   <td>Test Acc 0,8812 &middot; Macro-F1 0,7504</td>
-                  <td><a href="assignments/text/text-notebook.html">Notebook</a> &middot; <a href="assignments/text/report.pdf">PDF</a></td>
+                  <td><a href="assignments/text/text-notebook.html">Notebook</a> &middot; <a href="https://youtu.be/00numhmWSho" target="_blank" rel="noreferrer">Video &nearr;</a> &middot; <a href="assignments/text/report.pdf">PDF</a></td>
                 </tr>
                 <tr>
                   <td>Phần 3 &middot; Time Series</td>
                   <td>UCI Air Quality (357 ngày)</td>
-                  <td>SARIMA+Tuyến tính (14d) &middot; ETS (30d)</td>
-                  <td>Val MAE 20,86 / 25,34 &middot; Fourier Ridge 17,11</td>
-                  <td><a href="assignments/optional/optional-notebook.html">Notebook</a> &middot; <a href="assignments/optional/report.pdf">PDF</a></td>
+                  <td>SARIMA (Weekly) [6 folds &times; 30d]</td>
+                  <td>Val MAE 26,09 &middot; Test MAE 23,14 (95% PI: 30/30)</td>
+                  <td><a href="assignments/optional/optional-notebook.html">Notebook</a> &middot; <a href="https://youtu.be/wJYdEF_mSes" target="_blank" rel="noreferrer">Video &nearr;</a> &middot; <a href="assignments/optional/report.pdf">PDF</a></td>
                 </tr>
               </tbody>
             </table>
           </div>
-          <p class="result-note">Ghi chú: Sai số chuỗi thời gian tính theo đơn vị &mu;g/m&sup3;. Các mô hình đều được lựa chọn trên tập validation trước khi đối chiếu kết quả cuối.</p>
+          <p class="result-note">Ghi chú: Sai số chuỗi thời gian tính theo đơn vị &mu;g/m&sup3;; trên 30 ngày Test cuối, Trend + Weekday Ridge đạt MAE 17,18 &mu;g/m&sup3;. Mọi mô hình đều được chốt trên Validation trước khi đánh giá trên Test.</p>
         </div>
       </div>
     </section>
@@ -173,11 +262,12 @@
             <div>
               <span class="card-kicker">Báo cáo tổng hợp chính thức</span>
               <h2 class="section-title" style="margin-bottom:6px">Báo cáo bài tập lớn đầy đủ 3 phần (PDF)</h2>
-              <p>Trình bày theo mẫu báo cáo chuẩn HCMUT, bao gồm Mục lục, Danh mục hình ảnh/bảng biểu, toàn bộ quy trình 3 bài thực nghiệm, phân tích lỗi và Tài liệu tham khảo trích dẫn chuẩn học thuật.</p>
+              <p>Trình bày theo mẫu báo cáo chuẩn HCMUT, bao gồm Mục lục, Danh mục hình ảnh/bảng biểu, toàn bộ quy trình 3 bài thực nghiệm, phân tích lỗi và Tài liệu tham khảo chuẩn học thuật.</p>
             </div>
             <div class="actions" style="margin-top:0">
               <a class="button" href="G5-report.pdf" target="_blank" rel="noreferrer">Mở toàn màn hình (PDF)</a>
               <a class="button secondary" href="G5-report.pdf" download="G5-report.pdf">Tải xuống PDF</a>
+              <a class="button amber" href="G5-presentation-slides.pptx" download="G5-presentation-slides.pptx">Tải Slide (.pptx)</a>
             </div>
           </div>
 
@@ -226,6 +316,7 @@
     <div class="container">
       <span>&copy; <span data-year></span> Nhóm G5 &middot; HCMUT &middot; Nền tảng lập trình cho phân tích và trực quan dữ liệu.</span>
       <span>
+        <a href="G5-presentation-slides.pptx" download="G5-presentation-slides.pptx">Slide (.pptx)</a> &middot;
         <a href="G5-report.pdf" target="_blank" rel="noreferrer">Báo cáo PDF</a> &middot;
         <a href="https://github.com/nguyenvanhau896/data-analysis-and-visualization" target="_blank" rel="noreferrer">GitHub Repository</a>
       </span>

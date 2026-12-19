@@ -14,7 +14,8 @@
       <nav class="nav-links" aria-label="Điều hướng dự án">
         <a href="../../#assignments">Tất cả bài</a>
         <a href="optional-notebook.html">Notebook</a>
-        <a href="../../G5-report.pdf" target="_blank" rel="noreferrer">Báo cáo tổng hợp (PDF)</a>
+        <a href="../../G5-presentation-slides.pptx" download="G5-presentation-slides.pptx">Slide (.pptx)</a>
+        <a href="../../G5-report.pdf" target="_blank" rel="noreferrer">Báo cáo PDF</a>
         <a class="nav-cta" href="https://github.com/nguyenvanhau896/data-analysis-and-visualization" target="_blank" rel="noreferrer">GitHub &nearr;</a>
       </nav>
     </div>
@@ -23,19 +24,20 @@
   <main>
     <section class="hero hero-featured">
       <div class="container">
-        <span class="eyebrow">Phần 3 &middot; Chuỗi thời gian thực địa &middot; Dự báo đa bước</span>
-        <h1>Dự báo nồng độ NO&#8322; đô thị từ chuỗi đo cảm biến</h1>
-        <p>Khám phá dữ liệu quan trắc theo giờ tại đô thị Ý, xử lý giá trị khuyết thực tế và kiểm định cuốn chiếu các mô hình SARIMA, ETS, Fourier Ridge, Theta và XGBoost so với baseline.</p>
+        <span class="eyebrow">Phần 3 &middot; Chuỗi thời gian thực địa &middot; Dự báo 30 ngày</span>
+        <h1>Dự báo nồng độ NO&#8322; đô thị trong 30 ngày tới</h1>
+        <p>Khám phá dữ liệu quan trắc theo giờ tại đô thị Ý, làm sạch mã lỗi <code>-200</code> và đánh giá 7 mô hình kinh điển bằng <strong>Rolling-Origin Validation (6 cửa sổ trượt &times; 30 ngày không chồng lấn)</strong>.</p>
         <div class="actions">
+          <a class="button youtube" href="https://youtu.be/wJYdEF_mSes" target="_blank" rel="noreferrer">Xem Video báo cáo (YouTube) &nearr;</a>
           <a class="button" href="optional-notebook.html">Xem notebook chi tiết</a>
-          <a class="button teal" href="../../G5-report.pdf" target="_blank" rel="noreferrer">Báo cáo tổng hợp (PDF)</a>
-          <a class="button secondary" href="https://github.com/nguyenvanhau896/data-analysis-and-visualization/blob/main/notebooks/optional.ipynb" target="_blank" rel="noreferrer">Tải tệp .ipynb</a>
+          <a class="button amber" href="../../G5-presentation-slides.pptx" download="G5-presentation-slides.pptx">Slide (.pptx)</a>
+          <a class="button teal" href="../../G5-report.pdf" target="_blank" rel="noreferrer">Báo cáo PDF</a>
         </div>
         <div class="project-stats" aria-label="Thông số bộ dữ liệu">
-          <div><strong>9.357 giờ</strong><span>17,55% khuyết NO&#8322;</span></div>
-          <div><strong>357 ngày</strong><span>327 train + 30 cuối kỳ</span></div>
-          <div><strong>20,86 / 25,34</strong><span>MAE Val 14d / 30d</span></div>
-          <div><strong>17,11 &mu;g/m&sup3;</strong><span>MAE tốt nhất 30 ngày cuối</span></div>
+          <div><strong>9.357 giờ</strong><span>17,55% thiếu NO&#8322;</span></div>
+          <div><strong>357 ngày</strong><span>327 Train + 30 Test cuối</span></div>
+          <div><strong>26,09 &mu;g/m&sup3;</strong><span>Val MAE tốt nhất (SARIMA)</span></div>
+          <div><strong>23,14 &mu;g/m&sup3;</strong><span>Test MAE (95% PI: 30/30 ngày)</span></div>
         </div>
       </div>
     </section>
@@ -45,17 +47,17 @@
         <article class="card">
           <span class="card-kicker">Bộ dữ liệu thực địa</span>
           <h2>UCI Air Quality (De Vito et al., 2008)</h2>
-          <p>Ghi nhận phép đo theo giờ của hệ cảm biến hóa học đa kênh kèm máy phân tích tham chiếu và khí tượng tại một khu vực giao thông đô thị ở Ý (03/2004&ndash;04/2005).</p>
-          <p><strong>Biến đích:</strong> <code>NO2(GT)</code> (&mu;g/m&sup3;). Mã thiếu <code>-200</code> được chuyển thành <code>NaN</code> và giữ nguyên khoảng trống trên lưới giờ đều.</p>
+          <p>Ghi nhận phép đo theo giờ suốt 13 tháng (10/03/2004 &ndash; 04/04/2005) tại một khu vực giao thông đô thị ở Ý gồm khí tham chiếu, 5 cảm biến PT08.* và 3 biến khí tượng.</p>
+          <p><strong>Biến mục tiêu:</strong> <code>NO2(GT)</code> (&mu;g/m&sup3;). Mã lỗi <code>-200</code> được đổi thành <code>NaN</code> và giữ nguyên khoảng trống trên lưới giờ liên tục.</p>
           <p><a href="https://archive.ics.uci.edu/dataset/360/air+quality" target="_blank" rel="noreferrer">Xem nguồn dữ liệu UCI (DOI 10.24432/C59K5F) &rarr;</a></p>
         </article>
         <article class="card">
-          <span class="card-kicker">Thiết kế thực nghiệm</span>
-          <h2>Kiểm định cuốn chiếu hai chân trời</h2>
+          <span class="card-kicker">Thiết kế thực nghiệm thống nhất</span>
+          <h2>Rolling-Origin Validation (Expanding Window)</h2>
           <ul class="clean-list">
-            <li><strong>Thí nghiệm 1 (14 ngày):</strong> 6 mốc cuốn chiếu (71 ngày chấm), 12 mô hình &mdash; tổ hợp 50/50 SARIMA tuần + tuyến tính dẫn đầu (MAE 20,86 &mu;g/m&sup3;).</li>
-            <li><strong>Thí nghiệm 2 (30 ngày):</strong> 6 mốc cuốn chiếu (161 ngày chấm), 5 mô hình &mdash; ETS mùa vụ giảm dần dẫn đầu (MAE 25,34 &mu;g/m&sup3;).</li>
-            <li><strong>Độ nhạy độ phủ giờ:</strong> Kiểm tra lại trên 29/30 ngày cuối có &ge; 18 giờ đo hợp lệ; thứ hạng mô hình hoàn toàn bất biến.</li>
+            <li><strong>Chia tập theo thời gian:</strong> Giữ 30 ngày cuối (06/03 &ndash; 04/04/2005) làm tập Test độc lập; chia 327 ngày trước đó thành 6 cửa sổ trượt &times; 30 ngày không chồng lấn (164 ngày Validation).</li>
+            <li><strong>7 mô hình từ đơn giản đến nâng cao:</strong> Naive, Weekday Average, Linear Trend, Trend + Weekday Ridge, Holt-Winters (ETS), SARIMA (Weekly) và XGBoost (Lag Features).</li>
+            <li><strong>Sensitivity Analysis (&ge;18 giờ/ngày):</strong> 29/30 ngày Test đạt ngưỡng; MAE chỉ lệch &lt; 0,2 &mu;g/m&sup3; ở nhóm dẫn đầu.</li>
           </ul>
         </article>
       </div>
@@ -63,23 +65,42 @@
 
     <section class="section">
       <div class="container card">
-        <span class="card-kicker">Kết quả đối chiếu &middot; Thí nghiệm 2</span>
-        <h2>Cuốn chiếu 30 ngày và giai đoạn đối chiếu 06/03&ndash;04/04/2005</h2>
+        <span class="card-kicker">Kết quả so sánh 7 mô hình</span>
+        <h2>Rolling-Origin Validation (6 mốc &times; 30 ngày) và Tập Test 30 ngày cuối</h2>
         <div class="table-wrap">
           <table class="results-table">
             <thead>
-              <tr><th>Mô hình</th><th>Val 30d MAE &darr;</th><th>Val RMSE &darr;</th><th>30 ngày cuối MAE &darr;</th><th>30 ngày cuối sMAPE &darr;</th></tr>
+              <tr><th>Mô hình</th><th>Val MAE &darr;</th><th>Val Std</th><th>Test MAE &darr;</th><th>Test sMAPE &darr;</th></tr>
             </thead>
             <tbody>
-              <tr class="highlight-row"><td>ETS mùa vụ giảm dần (chọn theo Val)</td><td>25,34</td><td>30,60</td><td>25,96</td><td>18,93%</td></tr>
-              <tr><td>Xu hướng + Fourier Ridge</td><td>26,93</td><td>33,11</td><td>17,11</td><td>12,99%</td></tr>
-              <tr><td>Xu hướng tuyến tính (Baseline)</td><td>27,42</td><td>33,66</td><td>20,84</td><td>15,76%</td></tr>
-              <tr><td>Theta</td><td>27,68</td><td>33,03</td><td>28,59</td><td>20,33%</td></tr>
-              <tr><td>XGBoost trực tiếp trên phần dư</td><td>29,18</td><td>35,65</td><td>19,14</td><td>14,56%</td></tr>
+              <tr class="highlight-row"><td>SARIMA (Weekly) &mdash; Chọn theo Val</td><td>26,09</td><td>8,37</td><td>23,14</td><td>17,31%</td></tr>
+              <tr><td>Holt-Winters (ETS)</td><td>27,92</td><td>8,18</td><td>25,95</td><td>18,93%</td></tr>
+              <tr><td>Trend + Weekday Ridge</td><td>28,15</td><td>8,95</td><td>17,18</td><td>13,04%</td></tr>
+              <tr><td>Linear Trend (Baseline)</td><td>28,67</td><td>9,12</td><td>20,84</td><td>15,76%</td></tr>
+              <tr><td>XGBoost (Lag Features)</td><td>31,76</td><td>10,65</td><td>28,54</td><td>20,57%</td></tr>
+              <tr><td>Weekday Average (Baseline)</td><td>32,80</td><td>13,16</td><td>25,88</td><td>20,70%</td></tr>
+              <tr><td>Naive / Last Value (Baseline)</td><td>34,53</td><td>11,92</td><td>24,40</td><td>18,10%</td></tr>
             </tbody>
           </table>
         </div>
-        <p class="result-note">Đơn vị MAE và RMSE là &mu;g/m&sup3;. Vì 30 ngày cuối đã được quan sát ở các vòng phân tích trước, bảng tháng cuối đóng vai trò chuẩn đối chiếu dùng chung.</p>
+        <p class="result-note">Đơn vị MAE là &mu;g/m&sup3;. Khoảng dự báo 95% của SARIMA (Weekly) bao phủ trọn vẹn 30/30 ngày Test thực tế; Trend + Weekday Ridge đạt MAE thấp nhất trên tháng cuối (17,18 &mu;g/m&sup3;) nhờ cấu trúc gọn nhẹ.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container card">
+        <span class="card-kicker">Video thuyết trình</span>
+        <h2>Video báo cáo Phần 3 &mdash; Time Series (UCI Air Quality)</h2>
+        <div class="video-frame-wrap" style="max-width:780px">
+          <iframe
+            src="https://www.youtube-nocookie.com/embed/wJYdEF_mSes"
+            title="Video báo cáo Phần 3 — Time Series (UCI Air Quality)"
+            loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen>
+          </iframe>
+        </div>
+        <p class="result-note">Xem trực tiếp trên YouTube: <a href="https://youtu.be/wJYdEF_mSes" target="_blank" rel="noreferrer">https://youtu.be/wJYdEF_mSes &nearr;</a></p>
       </div>
     </section>
 
@@ -87,8 +108,8 @@
       <div class="container results-panel">
         <div>
           <span class="card-kicker">Notebook đã thực thi</span>
-          <h2>Xem đầy đủ chuỗi giờ, chu kỳ tuần/tháng và đường dự báo</h2>
-          <p>Phiên bản web của <code>optional.ipynb</code> trình bày chi tiết từng bước làm sạch, 7 biểu đồ chuỗi thời gian và bảng sai số từng mốc cuốn chiếu.</p>
+          <h2>Xem đầy đủ sơ đồ Expanding Window, biểu đồ chu kỳ và dự báo 30 ngày</h2>
+          <p>Phiên bản web của <code>optional.ipynb</code> trình bày chi tiết toàn bộ quy trình làm sạch, 5 biểu đồ tiếng Việt sắc nét và bảng đánh giá 7 mô hình.</p>
         </div>
         <div class="actions" style="margin-top:0">
           <a class="button" href="optional-notebook.html">Mở notebook &rarr;</a>

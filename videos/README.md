@@ -1,9 +1,8 @@
-# Project presentations
+# Video báo cáo & Slide thuyết trình (Nhóm G5)
 
-No presentation video links have been added yet. When a video is ready, add its public or unlisted URL below and update the matching project page under `docs/assignments/`.
+Các liên kết video báo cáo và bộ slide thuyết trình chính thức được hiển thị trực tiếp trên trang chủ GitHub Pages (`docs/index.html`) và các trang dự án tương ứng trong `docs/assignments/`:
 
-- Tabular: not provided
-- Text: not provided
-- Optional air quality time series: not provided
-
-Until then, each project page links to its rendered notebook as a readable walkthrough.
+- **Phần 1 — Tabular Data (UCI In-Vehicle Coupon Recommendation):** Chưa khả dụng *(Unavailable)*
+- **Phần 2 — Text Data (UIT-VSFC):** https://youtu.be/00numhmWSho
+- **Phần 3 — Time Series Data (UCI Air Quality):** https://youtu.be/wJYdEF_mSes
+- **Slide thuyết trình hoàn chỉnh (38 slides, PPTX):** [`docs/G5-presentation-slides.pptx`](../docs/G5-presentation-slides.pptx)
