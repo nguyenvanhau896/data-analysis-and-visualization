@@ -4,17 +4,18 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="description" content="Phần 1: Phân tích dữ liệu bảng và dự đoán chấp nhận coupon (UCI In-Vehicle Coupon Recommendation)." />
-  <title>Phần 1: Dữ liệu bảng (Coupon) | Nhóm G5</title>
+  <title>Phần 1: Tabular (Coupon) | Nhóm G5</title>
   <link rel="stylesheet" href="../../assets/css/styles.css" />
 </head>
 <body>
   <header class="site-header">
     <div class="container nav">
-      <a class="brand" href="../../"><span class="brand-badge">G5</span><span>Data Analysis &amp; Visualization</span></a>
-      <nav class="nav-links" aria-label="Điều hướng dự án">
-        <a href="../../#assignments">Tất cả bài</a>
+      <a class="brand" href="../../"><span class="brand-badge">G5</span><span>Bài tập lớn &middot; HCMUT</span></a>
+      <nav class="nav-links" aria-label="Điều hướng">
+        <a href="../../">Trang chủ</a>
         <a href="tabular-notebook.html">Notebook</a>
-        <a href="../../G5-report.pdf" target="_blank" rel="noreferrer">Báo cáo tổng hợp (PDF)</a>
+        <a href="../../G5-presentation-slides.pptx" download="G5-presentation-slides.pptx">Slide (.pptx)</a>
+        <a href="../../G5-report.pdf" target="_blank" rel="noreferrer">Báo cáo PDF</a>
         <a class="nav-cta" href="https://github.com/nguyenvanhau896/data-analysis-and-visualization" target="_blank" rel="noreferrer">GitHub &nearr;</a>
       </nav>
     </div>
@@ -23,19 +24,19 @@
   <main>
     <section class="hero hero-featured">
       <div class="container">
-        <span class="eyebrow">Phần 1 &middot; Dữ liệu bảng &middot; Phân loại nhị phân</span>
-        <h1>Dự đoán khả năng chấp nhận coupon của người lái xe</h1>
-        <p>Khám phá bối cảnh chuyến đi, hồ sơ người tham gia và đặc tính phiếu giảm giá để so sánh 8 cấu hình học máy trên tập <em>UCI In-Vehicle Coupon Recommendation</em>.</p>
+        <span class="eyebrow">Phần 1 &middot; Tabular Data &middot; Phân loại nhị phân</span>
+        <h1>Dự đoán chấp nhận coupon (UCI)</h1>
+        <p>Tiền xử lý chống data leakage và so sánh 8 mô hình phân loại trên bộ dữ liệu <em>UCI In-Vehicle Coupon Recommendation</em>.</p>
         <div class="actions">
-          <a class="button youtube" href="https://www.youtube.com/watch?v=uQPP1CKQbT8" target="_blank" rel="noreferrer">Xem Video báo cáo (YouTube) &nearr;</a>
-          <a class="button" href="tabular-notebook.html">Xem notebook chi tiết</a>
-          <a class="button amber" href="../../G5-presentation-slides.pptx" download="G5-presentation-slides.pptx">Slide (.pptx)</a>
-          <a class="button teal" href="../../G5-report.pdf" target="_blank" rel="noreferrer">Báo cáo PDF</a>
+          <a class="button" href="tabular-notebook.html">Xem Notebook</a>
+          <a class="button secondary" href="https://www.youtube.com/watch?v=uQPP1CKQbT8" target="_blank" rel="noreferrer">Video Phần 1 &nearr;</a>
+          <a class="button secondary" href="https://www.youtube.com/watch?v=9lHF_-yWXqg" target="_blank" rel="noreferrer">Video đầy đủ (3 phần) &nearr;</a>
+          <a class="button secondary" href="report.pdf" target="_blank" rel="noreferrer">PDF Phần 1</a>
         </div>
         <div class="project-stats">
           <div><strong>12.610</strong><span>Mẫu sạch (60/20/20)</span></div>
-          <div><strong>108 cột</strong><span>Sau mã hóa one-hot</span></div>
-          <div><strong>0,7276</strong><span>Test Accuracy (SVM RBF)</span></div>
+          <div><strong>108 cột</strong><span>Sau One-Hot Encoding</span></div>
+          <div><strong>72,76%</strong><span>Test Accuracy (SVM RBF)</span></div>
           <div><strong>0,7178</strong><span>Test Macro-F1</span></div>
         </div>
       </div>
@@ -44,20 +45,20 @@
     <section class="section">
       <div class="container grid two">
         <article class="card">
-          <span class="card-kicker">Bài toán &amp; Dữ liệu</span>
-          <h2>Dự đoán quyết định chấp nhận coupon</h2>
-          <p><strong>Biến đích:</strong> Nhãn nhị phân <code>Y</code> (1: chấp nhận, 0: từ chối).</p>
-          <p><strong>Nguồn dữ liệu:</strong> UCI In-Vehicle Coupon Recommendation (Wang et al., 2017; giấy phép CC BY 4.0), gồm 12.684 dòng thô và 25 đặc trưng về chuyến đi, thời tiết, thói quen và loại coupon.</p>
-          <p><a href="https://archive.ics.uci.edu/dataset/603/in+vehicle+coupon+recommendation" target="_blank" rel="noreferrer">Xem nguồn dữ liệu UCI &rarr;</a></p>
+          <span class="card-kicker">Dữ liệu</span>
+          <h2>UCI In-Vehicle Coupon Recommendation</h2>
+          <p><strong>Biến mục tiêu:</strong> <code>Y</code> (1: chấp nhận, 0: từ chối).</p>
+          <p><strong>Nguồn:</strong> Wang et al. (JMLR 2017, CC BY 4.0) gồm 12.684 dòng thô, 25 đặc trưng về chuyến đi, loại coupon và hồ sơ người trả lời.</p>
+          <p><a href="https://archive.ics.uci.edu/dataset/603/in+vehicle+coupon+recommendation" target="_blank" rel="noreferrer">Xem nguồn dữ liệu UCI &nearr;</a></p>
         </article>
         <article class="card">
-          <span class="card-kicker">Quy trình xử lý</span>
-          <h2>Từ dữ liệu thô đến đánh giá test</h2>
+          <span class="card-kicker">Phương pháp</span>
+          <h2>Các bước xử lý chính</h2>
           <ul class="clean-list">
-            <li>Loại 74 dòng trùng lặp và chia phân tầng 60% train / 20% validation / 20% test.</li>
-            <li>Khám phá giá trị thiếu (loại cột <code>car</code> thiếu 99,15% và cột hằng <code>toCoupon_GEQ5min</code>).</li>
-            <li>Điền khuyết, kiểm tra IQR cho nhiệt độ, mã hóa one-hot và chuẩn hóa <code>StandardScaler</code> chỉ học từ train.</li>
-            <li>So sánh 8 cấu hình trên validation theo Macro-F1; chọn SVM nhân RBF và đánh giá một lần trên tập test.</li>
+            <li>Loại 74 dòng trùng, chia Stratified 60% Train / 20% Val / 20% Test.</li>
+            <li>Bỏ cột <code>car</code> (thiếu 99,15%) và cột hằng <code>toCoupon_GEQ5min</code>.</li>
+            <li>Điền giá trị thiếu bằng mode/median, kiểm tra IQR cho nhiệt độ, One-Hot 108 cột và <code>StandardScaler</code> chỉ fit trên Train.</li>
+            <li>Chọn mô hình theo Macro-F1 trên Validation (SVM RBF), đánh giá 1 lần trên Test.</li>
           </ul>
         </article>
       </div>
@@ -65,15 +66,15 @@
 
     <section class="section">
       <div class="container card">
-        <span class="card-kicker">Kết quả chính</span>
-        <h2>Top cấu hình trên tập validation và kết quả test</h2>
+        <span class="card-kicker">Kết quả</span>
+        <h2>So sánh mô hình trên tập Validation</h2>
         <div class="table-wrap">
           <table class="results-table">
             <thead>
               <tr><th>Mô hình</th><th>Cấu hình</th><th>Val Accuracy</th><th>Val Macro-F1</th></tr>
             </thead>
             <tbody>
-              <tr class="highlight-row"><td>SVM (chọn cho Test)</td><td>Nhân RBF</td><td>0,7339</td><td>0,7226</td></tr>
+              <tr class="highlight-row"><td>SVM (chọn cho Test)</td><td>RBF kernel</td><td>0,7339</td><td>0,7226</td></tr>
               <tr><td>XGBoost</td><td>100 cây, max_depth=3, lr=0,1</td><td>0,7324</td><td>0,7193</td></tr>
               <tr><td>Random Forest</td><td>100 cây, max_depth=10</td><td>0,7189</td><td>0,7009</td></tr>
               <tr><td>Decision Tree</td><td>max_depth=8</td><td>0,7022</td><td>0,6900</td></tr>
@@ -81,46 +82,32 @@
             </tbody>
           </table>
         </div>
-        <p class="result-note">Trên 2.522 mẫu test, SVM nhân RBF đạt Accuracy 0,7276 và Macro-F1 0,7178 (Recall lớp chấp nhận 0,8050; Recall lớp từ chối 0,6260).</p>
+        <p class="result-note">Trên 2.522 mẫu Test, SVM (RBF) đạt Accuracy 0,7276 và Macro-F1 0,7178 (Recall lớp Chấp nhận 0,8050; lớp Từ chối 0,6260).</p>
       </div>
     </section>
 
     <section class="section">
       <div class="container card">
-        <span class="card-kicker">Video thuyết trình</span>
-        <h2>Video báo cáo Phần 1 &mdash; Tabular Data (Coupon)</h2>
-        <div class="video-frame-wrap" style="max-width:780px">
+        <span class="card-kicker">Video báo cáo</span>
+        <h2>Phần 1 &mdash; Tabular Data</h2>
+        <div class="video-frame-wrap" style="max-width:760px">
           <iframe
             src="https://www.youtube-nocookie.com/embed/uQPP1CKQbT8"
-            title="Video báo cáo Phần 1 — Tabular Data (Coupon)"
+            title="Video báo cáo Phần 1 — Tabular Data"
             loading="lazy"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             allowfullscreen>
           </iframe>
         </div>
-        <p class="result-note">Xem trực tiếp trên YouTube: <a href="https://www.youtube.com/watch?v=uQPP1CKQbT8" target="_blank" rel="noreferrer">https://www.youtube.com/watch?v=uQPP1CKQbT8 &nearr;</a></p>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="container results-panel">
-        <div>
-          <span class="card-kicker">Notebook đã thực thi</span>
-          <h2>Xem đầy đủ biểu đồ EDA, bảng điểm và ma trận nhầm lẫn</h2>
-          <p>Phiên bản web của <code>tabular.ipynb</code> hiển thị trực tiếp toàn bộ đồ thị, mã nguồn Python (có thể ẩn/hiện) và nhận xét kết quả.</p>
-        </div>
-        <div class="actions" style="margin-top:0">
-          <a class="button" href="tabular-notebook.html">Mở notebook &rarr;</a>
-          <a class="button secondary" href="report.pdf" target="_blank" rel="noreferrer">PDF riêng Phần 1</a>
-        </div>
+        <p class="result-note">YouTube: <a href="https://www.youtube.com/watch?v=uQPP1CKQbT8" target="_blank" rel="noreferrer">https://www.youtube.com/watch?v=uQPP1CKQbT8 &nearr;</a></p>
       </div>
     </section>
   </main>
 
   <footer>
     <div class="container">
-      <a href="../../#assignments">&larr; Quay lại danh sách 3 bài</a>
-      <span>Nhóm G5 &middot; Data Analysis &amp; Visualization</span>
+      <a href="../../">&larr; Quay lại trang chủ</a>
+      <span>Nhóm G5 &middot; HCMUT</span>
     </div>
   </footer>
   <script src="../../assets/js/main.js"></script>

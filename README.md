@@ -12,7 +12,8 @@ Kho lưu trữ và trang trình bày trực tuyến (GitHub Pages) bài tập l�
   - Nguyễn Minh Lộc — `2570756`
 - **Trang web trực tuyến (GitHub Pages):** https://nguyenvanhau896.github.io/data-analysis-and-visualization/
 - **Slide thuyết trình hoàn chỉnh (38 slides, PPTX):** [docs/G5-presentation-slides.pptx](docs/G5-presentation-slides.pptx)
-- **Video báo cáo:**
+- **Video thuyết trình đầy đủ (3 phần ghép chung):** https://www.youtube.com/watch?v=9lHF_-yWXqg
+- **Video lẻ từng phần:**
   - Phần 1 (Tabular — UCI Coupon): https://www.youtube.com/watch?v=uQPP1CKQbT8
   - Phần 2 (Text — UIT-VSFC): https://youtu.be/00numhmWSho
   - Phần 3 (Time Series — UCI Air Quality): https://youtu.be/wJYdEF_mSes

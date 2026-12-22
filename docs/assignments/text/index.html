@@ -3,18 +3,19 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="Phần 2: Phân loại cảm xúc phản hồi sinh viên tiếng Việt trên ngữ liệu UIT-VSFC bằng TF-IDF và mô hình tuyến tính." />
-  <title>Phần 2: Dữ liệu văn bản (UIT-VSFC) | Nhóm G5</title>
+  <meta name="description" content="Phần 2: Phân loại cảm xúc phản hồi sinh viên tiếng Việt trên ngữ liệu UIT-VSFC." />
+  <title>Phần 2: Text (UIT-VSFC) | Nhóm G5</title>
   <link rel="stylesheet" href="../../assets/css/styles.css" />
 </head>
 <body>
   <header class="site-header">
     <div class="container nav">
-      <a class="brand" href="../../"><span class="brand-badge">G5</span><span>Data Analysis &amp; Visualization</span></a>
-      <nav class="nav-links" aria-label="Điều hướng dự án">
-        <a href="../../#assignments">Tất cả bài</a>
+      <a class="brand" href="../../"><span class="brand-badge">G5</span><span>Bài tập lớn &middot; HCMUT</span></a>
+      <nav class="nav-links" aria-label="Điều hướng">
+        <a href="../../">Trang chủ</a>
         <a href="text-notebook.html">Notebook</a>
-        <a href="../../G5-report.pdf" target="_blank" rel="noreferrer">Báo cáo tổng hợp (PDF)</a>
+        <a href="../../G5-presentation-slides.pptx" download="G5-presentation-slides.pptx">Slide (.pptx)</a>
+        <a href="../../G5-report.pdf" target="_blank" rel="noreferrer">Báo cáo PDF</a>
         <a class="nav-cta" href="https://github.com/nguyenvanhau896/data-analysis-and-visualization" target="_blank" rel="noreferrer">GitHub &nearr;</a>
       </nav>
     </div>
@@ -23,18 +24,18 @@
   <main>
     <section class="hero hero-featured">
       <div class="container">
-        <span class="eyebrow">Phần 2 &middot; Dữ liệu văn bản &middot; NLP tiếng Việt</span>
-        <h1>Phân loại cảm xúc phản hồi sinh viên tiếng Việt</h1>
-        <p>Quy trình xử lý văn bản hoàn chỉnh trên ngữ liệu <em>UIT-VSFC</em>: kiểm tra toàn vẹn dữ liệu, chuẩn hóa tiếng Việt bảo toàn dấu, so sánh TF-IDF từ/ký tự và phân tích lỗi sâu theo độ dài câu.</p>
+        <span class="eyebrow">Phần 2 &middot; Text Data &middot; NLP tiếng Việt</span>
+        <h1>Phân loại cảm xúc phản hồi sinh viên (UIT-VSFC)</h1>
+        <p>Chuẩn hóa tiếng Việt giữ dấu thanh, so sánh Word/Char TF-IDF trên dữ liệu lệch lớp (Trung tính 4,32%) và phân tích lỗi theo độ dài câu.</p>
         <div class="actions">
-          <a class="button youtube" href="https://youtu.be/00numhmWSho" target="_blank" rel="noreferrer">Xem Video báo cáo (YouTube) &nearr;</a>
-          <a class="button" href="text-notebook.html">Xem notebook chi tiết</a>
-          <a class="button amber" href="../../G5-presentation-slides.pptx" download="G5-presentation-slides.pptx">Slide (.pptx)</a>
-          <a class="button teal" href="../../G5-report.pdf" target="_blank" rel="noreferrer">Báo cáo PDF</a>
+          <a class="button" href="text-notebook.html">Xem Notebook</a>
+          <a class="button secondary" href="https://youtu.be/00numhmWSho" target="_blank" rel="noreferrer">Video Phần 2 &nearr;</a>
+          <a class="button secondary" href="https://www.youtube.com/watch?v=9lHF_-yWXqg" target="_blank" rel="noreferrer">Video đầy đủ (3 phần) &nearr;</a>
+          <a class="button secondary" href="report.pdf" target="_blank" rel="noreferrer">PDF Phần 2</a>
         </div>
         <div class="project-stats">
           <div><strong>16.175</strong><span>Phản hồi sạch (3 lớp)</span></div>
-          <div><strong>4,32%</strong><span>Tỷ lệ lớp trung tính</span></div>
+          <div><strong>4,32%</strong><span>Tỷ lệ lớp Trung tính</span></div>
           <div><strong>88,12%</strong><span>Test Accuracy</span></div>
           <div><strong>0,7504</strong><span>Test Macro-F1</span></div>
         </div>
@@ -44,20 +45,20 @@
     <section class="section">
       <div class="container grid two">
         <article class="card">
-          <span class="card-kicker">Bài toán &amp; Dữ liệu</span>
-          <h2>Phân loại 3 sắc thái trên dữ liệu lệch lớp</h2>
-          <p><strong>Nhiệm vụ:</strong> Gán nhãn <code>negative</code>, <code>neutral</code> hoặc <code>positive</code> cho từng câu phản hồi môn học.</p>
-          <p><strong>Nguồn dữ liệu:</strong> UIT-VSFC (Nguyen et al., KSE 2018), bản sao trên Hugging Face (CC BY-NC-SA 4.0) với ba tập chia sẵn: Train (11.426), Validation (1.583) và Test (3.166).</p>
-          <p><a href="https://huggingface.co/datasets/ura-hcmut/UIT-VSFC" target="_blank" rel="noreferrer">Xem thẻ dữ liệu UIT-VSFC &rarr;</a></p>
+          <span class="card-kicker">Dữ liệu</span>
+          <h2>Ngữ liệu UIT-VSFC (Nguyen et al., 2018)</h2>
+          <p><strong>Nhãn cảm xúc:</strong> <code>negative</code>, <code>neutral</code> và <code>positive</code>.</p>
+          <p><strong>Phân chia gốc:</strong> Train (11.426), Validation (1.583 sau lọc 1 dòng lỗi) và Test (3.166). Lớp Trung tính chỉ có 698 mẫu.</p>
+          <p><a href="https://huggingface.co/datasets/ura-hcmut/UIT-VSFC" target="_blank" rel="noreferrer">Xem nguồn dữ liệu trên Hugging Face &nearr;</a></p>
         </article>
         <article class="card">
           <span class="card-kicker">Phương pháp</span>
-          <h2>So sánh có kiểm soát &amp; phân tích lỗi</h2>
+          <h2>Tiền xử lý &amp; Mô hình hóa</h2>
           <ul class="clean-list">
-            <li>Kiểm tra nhãn khuyết, bản ghi trùng và chênh lệch độ dài giữa ba lớp.</li>
-            <li>Chuẩn hóa Unicode NFC, chữ thường, lọc URL/email và giữ nguyên dấu thanh tiếng Việt.</li>
-            <li>Đối chiếu Dummy baseline, Logistic Regression (unigram/bigram, có/không cân bằng) và LinearSVC ký tự 3&ndash;5.</li>
-            <li>Đánh giá test sau khi huấn luyện lại trên train+val; phân tích lỗi theo độ dài và câu phủ định.</li>
+            <li>Chuẩn hóa Unicode NFC, hạ chữ thường, bỏ URL/email nhưng giữ nguyên dấu thanh và dấu câu.</li>
+            <li>Đóng gói TF-IDF (<code>sublinear_tf=True</code>) trong <code>Pipeline</code> chỉ fit trên tập Train.</li>
+            <li>So sánh Dummy baseline, Word TF-IDF + Logistic Regression (default/balanced) và Char TF-IDF (3&ndash;5) + LinearSVC (balanced).</li>
+            <li>Huấn luyện lại trên Train + Val (13.009 mẫu) rồi đánh giá Test; phân tích lỗi theo độ dài và câu phủ định kép.</li>
           </ul>
         </article>
       </div>
@@ -65,62 +66,48 @@
 
     <section class="section">
       <div class="container card">
-        <span class="card-kicker">Kết quả đánh giá</span>
-        <h2>Hiệu năng các cấu hình trên tập validation</h2>
+        <span class="card-kicker">Kết quả</span>
+        <h2>So sánh 5 cấu hình trên tập Validation (1.583 mẫu)</h2>
         <div class="table-wrap">
           <table class="results-table">
             <thead>
               <tr><th>Cấu hình</th><th>Accuracy</th><th>Macro-F1</th><th>Weighted-F1</th><th>Neutral Recall</th></tr>
             </thead>
             <tbody>
-              <tr class="highlight-row"><td>TF-IDF ký tự 3&ndash;5 + LinearSVC cân bằng</td><td>0,8996</td><td>0,7669</td><td>0,9029</td><td>0,5205</td></tr>
-              <tr><td>TF-IDF từ 1&ndash;2 + LR cân bằng</td><td>0,8800</td><td>0,7509</td><td>0,8880</td><td>0,5890</td></tr>
-              <tr><td>TF-IDF từ 1 + LR cân bằng</td><td>0,8459</td><td>0,7136</td><td>0,8682</td><td>0,6849</td></tr>
-              <tr><td>TF-IDF từ 1&ndash;2 + LR mặc định</td><td>0,9078</td><td>0,6754</td><td>0,8924</td><td>0,0959</td></tr>
-              <tr><td>Dummy (lớp phổ biến nhất)</td><td>0,5085</td><td>0,2247</td><td>0,3429</td><td>0,0000</td></tr>
+              <tr class="highlight-row"><td>Char TF-IDF (3&ndash;5) + LinearSVC (balanced)</td><td>0,8996</td><td>0,7669</td><td>0,9029</td><td>0,5205</td></tr>
+              <tr><td>Word TF-IDF (1&ndash;2) + LR (balanced)</td><td>0,8800</td><td>0,7509</td><td>0,8880</td><td>0,5890</td></tr>
+              <tr><td>Word TF-IDF (1) + LR (balanced)</td><td>0,8459</td><td>0,7136</td><td>0,8682</td><td>0,6849</td></tr>
+              <tr><td>Word TF-IDF (1&ndash;2) + LR (default)</td><td>0,9078</td><td>0,6754</td><td>0,8924</td><td>0,0959</td></tr>
+              <tr><td>Dummy Classifier (majority class)</td><td>0,5085</td><td>0,2247</td><td>0,3429</td><td>0,0000</td></tr>
             </tbody>
           </table>
         </div>
-        <p class="result-note">Trên 3.166 mẫu test, LinearSVC ký tự đạt Accuracy 0,8812, Macro-F1 0,7504, Weighted-F1 0,8823; F1 lớp tiêu cực 0,8995, tích cực 0,9138 và trung tính 0,4380.</p>
+        <p class="result-note">Trên 3.166 mẫu Test: Accuracy 0,8812, Weighted-F1 0,8823, Macro-F1 0,7504 (Tiêu cực F1 0,8995; Tích cực 0,9138; Trung tính 0,4380 — Neutral Recall giảm từ 75,0% ở câu ngắn xuống 8,0% ở câu dài).</p>
       </div>
     </section>
 
     <section class="section">
       <div class="container card">
-        <span class="card-kicker">Video thuyết trình</span>
-        <h2>Video báo cáo Phần 2 &mdash; Text Data (UIT-VSFC)</h2>
-        <div class="video-frame-wrap" style="max-width:780px">
+        <span class="card-kicker">Video báo cáo</span>
+        <h2>Phần 2 &mdash; Text Data (UIT-VSFC)</h2>
+        <div class="video-frame-wrap" style="max-width:760px">
           <iframe
             src="https://www.youtube-nocookie.com/embed/00numhmWSho"
-            title="Video báo cáo Phần 2 — Text Data (UIT-VSFC)"
+            title="Video báo cáo Phần 2 — Text Data"
             loading="lazy"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             allowfullscreen>
           </iframe>
         </div>
-        <p class="result-note">Xem trực tiếp trên YouTube: <a href="https://youtu.be/00numhmWSho" target="_blank" rel="noreferrer">https://youtu.be/00numhmWSho &nearr;</a></p>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="container results-panel">
-        <div>
-          <span class="card-kicker">Notebook đã thực thi</span>
-          <h2>Xem biểu đồ phân tích từ vựng, ma trận nhầm lẫn và ví dụ lỗi</h2>
-          <p>Mở phiên bản web của <code>text.ipynb</code> để kiểm tra toàn bộ quy trình tiền xử lý, kết quả mô hình và hệ số từ khóa nổi bật.</p>
-        </div>
-        <div class="actions" style="margin-top:0">
-          <a class="button" href="text-notebook.html">Mở notebook &rarr;</a>
-          <a class="button secondary" href="report.pdf" target="_blank" rel="noreferrer">PDF riêng Phần 2</a>
-        </div>
+        <p class="result-note">YouTube: <a href="https://youtu.be/00numhmWSho" target="_blank" rel="noreferrer">https://youtu.be/00numhmWSho &nearr;</a></p>
       </div>
     </section>
   </main>
 
   <footer>
     <div class="container">
-      <a href="../../#assignments">&larr; Quay lại danh sách 3 bài</a>
-      <span>Nhóm G5 &middot; Data Analysis &amp; Visualization</span>
+      <a href="../../">&larr; Quay lại trang chủ</a>
+      <span>Nhóm G5 &middot; HCMUT</span>
     </div>
   </footer>
   <script src="../../assets/js/main.js"></script>

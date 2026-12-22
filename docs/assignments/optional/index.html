@@ -4,15 +4,15 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="description" content="Phần 3: Phân tích và dự báo chuỗi thời gian nồng độ NO2 đô thị trên tập UCI Air Quality." />
-  <title>Phần 3: Chuỗi thời gian (UCI Air Quality) | Nhóm G5</title>
+  <title>Phần 3: Time Series (UCI Air Quality) | Nhóm G5</title>
   <link rel="stylesheet" href="../../assets/css/styles.css" />
 </head>
 <body>
   <header class="site-header">
     <div class="container nav">
-      <a class="brand" href="../../"><span class="brand-badge">G5</span><span>Data Analysis &amp; Visualization</span></a>
-      <nav class="nav-links" aria-label="Điều hướng dự án">
-        <a href="../../#assignments">Tất cả bài</a>
+      <a class="brand" href="../../"><span class="brand-badge">G5</span><span>Bài tập lớn &middot; HCMUT</span></a>
+      <nav class="nav-links" aria-label="Điều hướng">
+        <a href="../../">Trang chủ</a>
         <a href="optional-notebook.html">Notebook</a>
         <a href="../../G5-presentation-slides.pptx" download="G5-presentation-slides.pptx">Slide (.pptx)</a>
         <a href="../../G5-report.pdf" target="_blank" rel="noreferrer">Báo cáo PDF</a>
@@ -24,20 +24,20 @@
   <main>
     <section class="hero hero-featured">
       <div class="container">
-        <span class="eyebrow">Phần 3 &middot; Chuỗi thời gian thực địa &middot; Dự báo 30 ngày</span>
-        <h1>Dự báo nồng độ NO&#8322; đô thị trong 30 ngày tới</h1>
-        <p>Khám phá dữ liệu quan trắc theo giờ tại đô thị Ý, làm sạch mã lỗi <code>-200</code> và đánh giá 7 mô hình kinh điển bằng <strong>Rolling-Origin Validation (6 cửa sổ trượt &times; 30 ngày không chồng lấn)</strong>.</p>
+        <span class="eyebrow">Phần 3 &middot; Time Series Data &middot; Dự báo 30 ngày</span>
+        <h1>Dự báo nồng độ NO&#8322; đô thị (UCI Air Quality)</h1>
+        <p>Làm sạch dữ liệu đo cảm biến theo giờ (mã khuyết <code>-200</code>), phân tích chu kỳ 7 ngày và đánh giá 7 mô hình bằng Rolling-Origin Validation (6 mốc &times; 30 ngày).</p>
         <div class="actions">
-          <a class="button youtube" href="https://youtu.be/wJYdEF_mSes" target="_blank" rel="noreferrer">Xem Video báo cáo (YouTube) &nearr;</a>
-          <a class="button" href="optional-notebook.html">Xem notebook chi tiết</a>
-          <a class="button amber" href="../../G5-presentation-slides.pptx" download="G5-presentation-slides.pptx">Slide (.pptx)</a>
-          <a class="button teal" href="../../G5-report.pdf" target="_blank" rel="noreferrer">Báo cáo PDF</a>
+          <a class="button" href="optional-notebook.html">Xem Notebook</a>
+          <a class="button secondary" href="https://youtu.be/wJYdEF_mSes" target="_blank" rel="noreferrer">Video Phần 3 &nearr;</a>
+          <a class="button secondary" href="https://www.youtube.com/watch?v=9lHF_-yWXqg" target="_blank" rel="noreferrer">Video đầy đủ (3 phần) &nearr;</a>
+          <a class="button secondary" href="report.pdf" target="_blank" rel="noreferrer">PDF Phần 3</a>
         </div>
-        <div class="project-stats" aria-label="Thông số bộ dữ liệu">
+        <div class="project-stats">
           <div><strong>9.357 giờ</strong><span>17,55% thiếu NO&#8322;</span></div>
           <div><strong>357 ngày</strong><span>327 Train + 30 Test cuối</span></div>
-          <div><strong>26,09 &mu;g/m&sup3;</strong><span>Val MAE tốt nhất (SARIMA)</span></div>
-          <div><strong>23,14 &mu;g/m&sup3;</strong><span>Test MAE (95% PI: 30/30 ngày)</span></div>
+          <div><strong>26,09 &mu;g/m&sup3;</strong><span>Val MAE (SARIMA)</span></div>
+          <div><strong>23,14 &mu;g/m&sup3;</strong><span>Test MAE (95% PI: 30/30)</span></div>
         </div>
       </div>
     </section>
@@ -45,19 +45,19 @@
     <section class="section">
       <div class="container grid two">
         <article class="card">
-          <span class="card-kicker">Bộ dữ liệu thực địa</span>
+          <span class="card-kicker">Dữ liệu</span>
           <h2>UCI Air Quality (De Vito et al., 2008)</h2>
-          <p>Ghi nhận phép đo theo giờ suốt 13 tháng (10/03/2004 &ndash; 04/04/2005) tại một khu vực giao thông đô thị ở Ý gồm khí tham chiếu, 5 cảm biến PT08.* và 3 biến khí tượng.</p>
-          <p><strong>Biến mục tiêu:</strong> <code>NO2(GT)</code> (&mu;g/m&sup3;). Mã lỗi <code>-200</code> được đổi thành <code>NaN</code> và giữ nguyên khoảng trống trên lưới giờ liên tục.</p>
-          <p><a href="https://archive.ics.uci.edu/dataset/360/air+quality" target="_blank" rel="noreferrer">Xem nguồn dữ liệu UCI (DOI 10.24432/C59K5F) &rarr;</a></p>
+          <p>Chuỗi đo theo giờ trong 13 tháng (10/03/2004 &ndash; 04/04/2005) tại một trạm giao thông đô thị ở Ý gồm 5 khí tham chiếu, 5 cảm biến PT08.* và 3 biến khí tượng.</p>
+          <p><strong>Biến mục tiêu:</strong> <code>NO2(GT)</code> (&mu;g/m&sup3;). Mã lỗi <code>-200</code> được đổi thành <code>NaN</code> và giữ nguyên khoảng trống trên trục giờ liên tục.</p>
+          <p><a href="https://archive.ics.uci.edu/dataset/360/air+quality" target="_blank" rel="noreferrer">Xem nguồn dữ liệu UCI (DOI 10.24432/C59K5F) &nearr;</a></p>
         </article>
         <article class="card">
-          <span class="card-kicker">Thiết kế thực nghiệm thống nhất</span>
-          <h2>Rolling-Origin Validation (Expanding Window)</h2>
+          <span class="card-kicker">Phương pháp</span>
+          <h2>Rolling-Origin Validation (6 mốc &times; 30 ngày)</h2>
           <ul class="clean-list">
-            <li><strong>Chia tập theo thời gian:</strong> Giữ 30 ngày cuối (06/03 &ndash; 04/04/2005) làm tập Test độc lập; chia 327 ngày trước đó thành 6 cửa sổ trượt &times; 30 ngày không chồng lấn (164 ngày Validation).</li>
-            <li><strong>7 mô hình từ đơn giản đến nâng cao:</strong> Naive, Weekday Average, Linear Trend, Trend + Weekday Ridge, Holt-Winters (ETS), SARIMA (Weekly) và XGBoost (Lag Features).</li>
-            <li><strong>Sensitivity Analysis (&ge;18 giờ/ngày):</strong> 29/30 ngày Test đạt ngưỡng; MAE chỉ lệch &lt; 0,2 &mu;g/m&sup3; ở nhóm dẫn đầu.</li>
+            <li>Giữ 30 ngày cuối (06/03 &ndash; 04/04/2005) làm tập Test độc lập; chia 327 ngày trước đó thành 6 cửa sổ trượt mở rộng không chồng lấn (164 ngày Validation).</li>
+            <li>So sánh 7 mô hình từ dễ đến nâng cao: Naive, Weekday Average, Linear Trend, Trend + Weekday Ridge, Holt-Winters (ETS), SARIMA (Weekly) và XGBoost (Lag Features).</li>
+            <li>Sensitivity Analysis trên 29/30 ngày Test có &ge;18 giờ đo: thứ hạng nhóm đầu giữ nguyên, MAE chỉ lệch &lt; 0,2 &mu;g/m&sup3;.</li>
           </ul>
         </article>
       </div>
@@ -65,8 +65,8 @@
 
     <section class="section">
       <div class="container card">
-        <span class="card-kicker">Kết quả so sánh 7 mô hình</span>
-        <h2>Rolling-Origin Validation (6 mốc &times; 30 ngày) và Tập Test 30 ngày cuối</h2>
+        <span class="card-kicker">Kết quả</span>
+        <h2>Rolling Validation (6 mốc &times; 30 ngày) và Tập Test 30 ngày cuối</h2>
         <div class="table-wrap">
           <table class="results-table">
             <thead>
@@ -83,46 +83,32 @@
             </tbody>
           </table>
         </div>
-        <p class="result-note">Đơn vị MAE là &mu;g/m&sup3;. Khoảng dự báo 95% của SARIMA (Weekly) bao phủ trọn vẹn 30/30 ngày Test thực tế; Trend + Weekday Ridge đạt MAE thấp nhất trên tháng cuối (17,18 &mu;g/m&sup3;) nhờ cấu trúc gọn nhẹ.</p>
+        <p class="result-note">Đơn vị MAE là &mu;g/m&sup3;. Khoảng dự báo 95% của SARIMA (Weekly) phủ trọn 30/30 ngày Test; Trend + Weekday Ridge đạt MAE thấp nhất trên tháng cuối (17,18 &mu;g/m&sup3;) nhờ cấu trúc gọn nhẹ.</p>
       </div>
     </section>
 
     <section class="section">
       <div class="container card">
-        <span class="card-kicker">Video thuyết trình</span>
-        <h2>Video báo cáo Phần 3 &mdash; Time Series (UCI Air Quality)</h2>
-        <div class="video-frame-wrap" style="max-width:780px">
+        <span class="card-kicker">Video báo cáo</span>
+        <h2>Phần 3 &mdash; Time Series (UCI Air Quality)</h2>
+        <div class="video-frame-wrap" style="max-width:760px">
           <iframe
             src="https://www.youtube-nocookie.com/embed/wJYdEF_mSes"
-            title="Video báo cáo Phần 3 — Time Series (UCI Air Quality)"
+            title="Video báo cáo Phần 3 — Time Series"
             loading="lazy"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             allowfullscreen>
           </iframe>
         </div>
-        <p class="result-note">Xem trực tiếp trên YouTube: <a href="https://youtu.be/wJYdEF_mSes" target="_blank" rel="noreferrer">https://youtu.be/wJYdEF_mSes &nearr;</a></p>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="container results-panel">
-        <div>
-          <span class="card-kicker">Notebook đã thực thi</span>
-          <h2>Xem đầy đủ sơ đồ Expanding Window, biểu đồ chu kỳ và dự báo 30 ngày</h2>
-          <p>Phiên bản web của <code>optional.ipynb</code> trình bày chi tiết toàn bộ quy trình làm sạch, 5 biểu đồ tiếng Việt sắc nét và bảng đánh giá 7 mô hình.</p>
-        </div>
-        <div class="actions" style="margin-top:0">
-          <a class="button" href="optional-notebook.html">Mở notebook &rarr;</a>
-          <a class="button secondary" href="report.pdf" target="_blank" rel="noreferrer">PDF riêng Phần 3</a>
-        </div>
+        <p class="result-note">YouTube: <a href="https://youtu.be/wJYdEF_mSes" target="_blank" rel="noreferrer">https://youtu.be/wJYdEF_mSes &nearr;</a></p>
       </div>
     </section>
   </main>
 
   <footer>
     <div class="container">
-      <a href="../../#assignments">&larr; Quay lại danh sách 3 bài</a>
-      <span>Nhóm G5 &middot; Data Analysis &amp; Visualization</span>
+      <a href="../../">&larr; Quay lại trang chủ</a>
+      <span>Nhóm G5 &middot; HCMUT</span>
     </div>
   </footer>
   <script src="../../assets/js/main.js"></script>
